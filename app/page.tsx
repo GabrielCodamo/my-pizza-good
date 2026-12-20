@@ -9,7 +9,14 @@ import photo2 from "@/public/image/photo2.png"
 import photo3 from "@/public/image/photo3.png"
 import { MdAddShoppingCart } from "react-icons/md";
 import { useState } from "react"
-
+import Link from "next/link";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 
 export default function Home() {
 
@@ -17,11 +24,20 @@ export default function Home() {
   const [selectedSizeOne, setselectedSizeOne] = useState('G')
   const [valuebutton, setValueButton] = useState("Salgada")
 
+
+  const [active, setActive] = useState("salgada")
+
   const arrrayButton = [
     "Todas",
     "Salgada",
     "Doce",
     "Vegana"
+  ]
+  const categories = [
+    { id: "todas", label: "Todas" },
+    { id: "salgada", label: "Salgada" },
+    { id: "doce", label: "Doce" },
+    { id: "vegana", label: "Vegana" },
   ]
 
   const handleClick = (item: string) => {
@@ -30,51 +46,53 @@ export default function Home() {
 
 
   return (
-    <main className="flex flex-col">
-      <section className="relative w-full h-screen min-h-[600px] flex items-center justify-center bg-back overflow-hidden">
-        <div className=" absolute inset-0 ">
+    <main className="flex flex-col w-full">
+      <section className="relative w-full h-screen  flex items-center justify-center bg-back overflow-hidden">
+        <div className=" absolute inset-0 w-full">
           <Image
             src={perfilPizza} // Use a imagem que geramos
             alt="Pizza Background"
             priority
             fill
             quality={100}
-            className="object-cover opacity-30 h-full select-none pointer-events-none"
+            className="object-cover opacity-10 h-full select-none pointer-events-none "
           />
         </div>
         <div className="absolute inset-0 pointer-events-none 
-                   bg-[linear-gradient(to_bottom,rgba(19,19,19,0)_60%,rgba(19,19,19,1)_100%)]" />
+                   bg-[linear-gradient(to_bottom,rgba(19,19,19,0)_60%,rgba(19,19,19,1)_100%)] " />
         <div className="relative flex flex-col justify-center items-center">
-          <h1 className="text-white text-6xl font-black font-primary">
-            A Autêntica Pizza <br />
+          <div className=" text-3xl sm:text-5xl md:text-6xl font-black font-primary flex flex-col justify-center items-center w-full">
+            <h1 className=" flex justify-center text-white">A Autêntica Pizza </h1>
             <span className="text-white flex justify-center font-black font-primary">Italiana</span>
-          </h1>
-          <h2 className="text-brand text-6xl font-black italic drop-shadow-md flex">
+          </div>
+          <h2 className="text-brand text-3xl sm:text-5xl md:text-6xl font-black italic drop-shadow-md flex">
             Na Sua Mesa
           </h2>
-          <div className="flex justify-center items-center">
-            <p className="text-brand mt-6 mb-6 w-full max-w-lg font-primary font-normal p-2 rounded-lg">
-              Massa de fermentação natural, ingredientes selecionados
-              <span className="flex justify-center">e o calor perfeito do forno a lenha.</span>
-            </p>
-          </div>
-          <Button className=" bg-brand text-DarkNeutral font-semibold text-md py-5 px-7 rounded-full">
-            <div className="flex justify-center items-center">
-              Ver Cardápio
+          <div className="flex justify-center items-center ">
+            <div className="text-brand  sm:mt-6 sm:mb-6 mb-4 sm:w-full max-w-lg flex flex-col justify-center items-center font-primary sm:p-2 rounded-lg">
+              <p className="sm:flex justify-center items-center w-full hidden sm:text-[14px] md:text-base"> Massa de fermentação natural, ingredientes selecionados e o calor perfeito do forno a lenha.</p>
             </div>
-          </Button>
+          </div>
+          <Link href={"/menu"} passHref>
+            <Button className=" bg-brand text-DarkNeutral font-semibold md:text-md py-5 px-7 rounded-full">
+              <div className="flex justify-center items-center">
+                Ver Cardápio
+              </div>
+            </Button>
+          </Link>
         </div>
       </section>
-      <section className="flex flex-col bg-back w-full ">
-        <div className="flex justify-center gap-2.5 mt-6">
+      {/* VERSÃO DESKTOP: Oculta em mobile, visível em 'sm' para cima */}
+      <section className="flex flex-col bg-back  justify-center items-center w-full">
+        <div className=" hidden sm:flex sm:w-full flex-wrap w-70 justify-center gap-2.5 mt-6 items-center ">
           {
             arrrayButton.map((item, index) => (
               <div key={index} className="flex">
                 <Button
                   onClick={() => handleClick(item)}
-                  className={`${valuebutton === item
-                    ? "bg-brand shadow-brand shadow-sm py-5 px-6 font-secondary text-DarkNeutral rounded-full flex"
-                    : "bg-[#353534] flex py-5 px-6 font-secondary text-white rounded-full "
+                  className={`flex ${valuebutton === item
+                    ? "bg-brand shadow-brand shadow-sm py-5 px-6 font-semibold font-secondary text-[15px] text-DarkNeutral rounded-full flex"
+                    : "bg-[#353534] flex py-5 px-6 font-semibold font-secondary text-[15px] text-white rounded-full "
                     }`}>
                   {item}
                 </Button>
@@ -82,11 +100,30 @@ export default function Home() {
             ))
           }
         </div>
+        {/* VERSÃO MOBILE: Visível apenas em 'sm' (abaixo de 640px) */}
+        <div className="sm:hidden w-45 font-secondary font-semibold">
+          <Select value={active} onValueChange={setActive}>
+            <SelectTrigger className="w-full h-14 bg-[#1a1a1a] border-none text-[13px] text-white rounded-md focus:ring-brand ring-offset-0">
+              <SelectValue placeholder="Selecione a categoria" />
+            </SelectTrigger>
+            <SelectContent className="bg-[#1a1a1a] border-[#333] text-white rounded-md">
+              {categories.map((cat) => (
+                <SelectItem
+                  key={cat.id}
+                  value={cat.id}
+                  className="focus:bg-brand focus:text-white p-2 text-[13px] font-semibold font-secondary"
+                >
+                  {cat.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
         <div className="flex w-full justify-center items-center ">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 px-10 gap-5 mt-6 mb-6 h-full ">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:px-10 gap-5 mt-6 mb-6 h-full ">
             <div className="group">
               <Card
-                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0 w-80 h-100 cursor-default">
+                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0 w-70 lg:w-75 h-100 cursor-default">
                 <div className="relative flex h-45 group-hover:scale-105 duration-300 transition-all ">
                   <Image
                     src={photo1}
@@ -138,7 +175,7 @@ export default function Home() {
             </div>
             <div className="group mt-6">
               <Card
-                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0 w-80 h-100 cursor-default">
+                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0  w-70 md:w-75 h-100 cursor-default">
                 <div className="relative flex h-45 group-hover:scale-105 duration-300 transition-all ">
                   <Image
                     src={photo2}
@@ -189,7 +226,7 @@ export default function Home() {
             </div>
             <div className="group mt-12">
               <Card
-                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0 w-80 h-100 cursor-defaul">
+                className="group-hover:bg-[#353534] bg-[#2A2A2A] pt-0  w-70 md:w-75 h-100 cursor-defaul">
                 <div className="relative flex h-45 group-hover:scale-105 duration-300 transition-all ">
                   <Image
                     src={photo3}

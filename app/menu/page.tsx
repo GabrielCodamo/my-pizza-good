@@ -36,22 +36,22 @@ export default function MenuPage() {
 
 
     return (
-        <div className=" w-full bg-back">
-            <div className="pt-6 pl-10">
-                <div className="mb-2">
-                    <h1 className="uppercase text-white text-4xl font-primary font-black">Recomendações</h1>
-                    <span className="uppercase font-black italic text-brand font-primary text-4xl">Selecione Abaixo:</span>
+        <div className=" bg-back w-full">
+            <div className="pt-6 pl-6.5 pr-8 w-full">
+                <div className="mb-2 w-full">
+                    <h1 className="uppercase text-white text-[19px] sm:text-3xl font-primary font-black">Recomendações</h1>
+                    <span className="uppercase font-black italic text-brand font-primary text-[19px] sm:text-3xl">Selecione Abaixo:</span>
                 </div>
-                <p className="w-150 text-[#A3A3A3]">Preparadas sob o calor da lareira, nossas pizzas utilizam massa fermentada por 72 horas e ingredientes provenientes de produtores artesanais.</p>
+                <p className=" text-[#A3A3A3] text-[12px] sm:text-base">Preparadas sob o calor da lareira, nossas pizzas utilizam massa fermentada por 72 horas e ingredientes provenientes de produtores artesanais.</p>
             </div>
             <section className="w-full">
-                <div className="flex text-white mt-12 ml-10 gap-3 font-secondary">
+                <div className="flex flex-wrap text-white mt-12 ml-10 gap-3 font-secondary ">
                     {
                         buttonSelected.map((item) => (
-                            <div key={item} className="flex justify-center items-center ">
+                            <div key={item} className="flex justify-center items-center">
                                 <Button
                                     onClick={() => handleClick(item)}
-                                    className={` rounded-full py-5 px-6 flex
+                                    className={`rounded-full py-5 px-6 text-[12px] sm:text-[15px] flex
                                     ${item === modifyButton
                                             ? "bg-brand shadow-brand shadow-sm"
                                             : "bg-[#353534]"}`}>
@@ -61,7 +61,7 @@ export default function MenuPage() {
                         ))
                     }
                 </div>
-                <div className="grid grid-cols-4  w-full mt-12 mb-12 pl-10 gap-8 pr-30 ">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mt-12 mb-12 gap-8 ">
                     <Card className="relative overflow-visible w-80 flex h-98 justify-center items-center bg-[#2A2A2A] rounded-3xl shadow-[0px_10px_20px_rgba(0,0,0,0.19),0px_6px_6px_rgba(0,0,0,0.23)]">
                         <div className="flex absolute -top-10 left-1/2 translate-x-[-47%] w-48 h-48 drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]">
                             <Image src={image1}
@@ -334,7 +334,7 @@ export default function MenuPage() {
                     </Card>
                 </div>
             </section>
-            <div className={`p-10 relative flex w-full justify-center `}>
+            {/* <div className={`p-10 relative flex w-full justify-center `}>
                 <Image
                     src={photowhat}
                     alt="clique no botão para contato"
@@ -352,7 +352,7 @@ export default function MenuPage() {
                         <button className=" hover:scale-105 tracking-all duration-300 font-secondary cursor-pointer text-white bg-brand px-6 py-4 rounded-full">WhatsApp Support</button>
                     </div>
                 </div>
-            </div>
+            </div> */}
         </div>
     )
 }

@@ -32,7 +32,7 @@ export default function RootLayout({
       lang="en"
       className={`${plusJakartaSans.variable} ${epilogue.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <Header />
         {children}
         <Footer />
