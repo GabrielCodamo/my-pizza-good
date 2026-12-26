@@ -55,7 +55,7 @@ export default function ItemCard({ item, detalhe, aoMudar, aoRemover }: Props) {
               <Plus aria-hidden className="size-3.5" />
             </button>
           </div>
-          <div className="flex items-baseline gap-2">
+          <div className="flex flex-wrap items-baseline gap-x-2">
             {preco.antigo !== null && <s className="text-xs text-[#9A9A9A]">{formatarPreco(preco.antigo * item.quantidade)}</s>}
             <span className="text-xl sm:text-2xl font-extrabold text-[#FABD00]">{formatarPreco(preco.atual * item.quantidade)}</span>
           </div>

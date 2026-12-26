@@ -1,9 +1,8 @@
 "use client"
 
-import { useRouter } from "next/navigation"
 import { useState, type ReactNode } from "react"
 import { ArrowRight, Check } from "lucide-react"
-import { adicionar } from "@/components/carrinho/usar-carrinho"
+import { useAdicionar } from "@/components/carrinho/usar-adicionar"
 import SaborCard from "@/components/montagem/sabor-card"
 import FotoPizza from "@/components/pizza/foto-pizza"
 import { calcularMontagem, MAX_SABORES, type Catalogo, type Montagem } from "@/lib/carrinho"
@@ -45,7 +44,7 @@ const contorno = (ativo: boolean) => (ativo ? "bg-[#2A2A2A] ring-brand" : "bg-[#
 const pilula = (ativo: boolean) => (ativo ? "bg-brand text-DarkNeutral ring-brand" : "bg-[#1F1F1F] text-white ring-white/10 hover:ring-white/30")
 
 export default function Montador({ catalogo }: { catalogo: Catalogo }) {
-  const router = useRouter()
+  const adicionar = useAdicionar()
   const { pizzas, tamanhos, opcoes } = catalogo
   const massas = opcoes.filter(({ grupo }) => grupo === "MASSA")
   const recheios = opcoes.filter(({ grupo }) => grupo === "RECHEIO")
@@ -74,8 +73,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
 
   function adicionarAoCarrinho() {
     if (!resumo || sabores.length === 0) return
-    adicionar({ tipo: "montada", ...montagem }, "Sua pizza")
-    router.push("/carrinho")
+    adicionar({ tipo: "montada", ...montagem }, "Sua pizza", { abrirPedido: true })
   }
 
   return (

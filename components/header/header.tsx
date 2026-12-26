@@ -25,7 +25,7 @@ import What from "@/public/image/What.png"
 import { startTransition, useRef, useState, type ChangeEvent } from "react";
 import { sair, trocarFoto } from "@/app/(auth)/acoes";
 import { ERRO_FOTO, reduzirFoto, TIPOS_FOTO } from "@/lib/avatar";
-import IconeCarrinho from "@/components/carrinho/icone-carrinho";
+import { useCarrinho } from "@/components/carrinho/usar-carrinho";
 import type { UsuarioLogado } from "@/lib/sessao";
 import { Drawer, DrawerClose, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle, DrawerTrigger } from "../ui/drawer";
 import { Separator } from "../ui/separator";
@@ -37,6 +37,9 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
     const logado = usuario !== null
     const fotoPerfil = usuario?.avatarUrl ?? imageLogado
     const primeiroNome = usuario?.nome.split(" ")[0]
+
+    // Quantas pizzas há no carrinho
+    const totalPedidos = (useCarrinho() ?? []).reduce((soma, item) => soma + item.quantidade, 0)
 
     const inputFoto = useRef<HTMLInputElement>(null)
     const [avisoFoto, setAvisoFoto] = useState("")
@@ -120,8 +123,6 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                         ))
                     }
                 </div>
-                <div className="flex items-center gap-1">
-                <IconeCarrinho />
                 {/* Quando for para efetuar o login ou cadastro */}
                 <div className={`${!logado ? "hidden md:flex bg-[#0E0E0E] justify-center items-center"
                     : "hidden"}`}>
@@ -196,7 +197,7 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                             </button>
                         </DrawerTrigger>
                         {/* Quando se utiliza ! server para dizer que a classe é importante e agrega valor e sobreposição em cima da estilização do ui que vem como padrão o exemplo está abaixo nessas duas estilizações w-screen! max-w-[400px]!*/}
-                        <DrawerContent className="text-white w-screen! max-w-[400px]! bg-[#1B1A1A] font-secondary  border-none">
+                        <DrawerContent className="overflow-y-auto text-white w-screen! max-w-[400px]! bg-[#1B1A1A] font-secondary  border-none">
                             <div className="flex bg-back h-13 justify-between items-center pl-4">
                                 <span className="text-brand uppercase font-primary font-semibold">MyPizzaGood</span>
                                 <div>
@@ -297,7 +298,7 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                                 <span className="text-muted-foreground font-medium text-xs uppercase">Bem-Vindo,</span>
                                 <p className="text-white font-medium text-[13px] truncate">{primeiroNome}</p>
                             </div>
-                            <div className="flex select-none gap-2 pr-3 items-center">
+                            <div className="flex shrink-0 select-none gap-2 pr-3 pl-2 items-center">
                                 <div className="border rounded-full border-brand">
                                     <Image
                                         src={fotoPerfil}
@@ -329,16 +330,14 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                                 <p className="text-white">{textoFoto}</p>
                             </div>
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="hover:bg-DarkNeutral hover:border hover:border-white border border-transparent rounded-2xl">
-                            <div className="flex relative py-4 gap-3 p-4 justify-between items-center">
-                                <div className="flex gap-3 items-center">
-                                    <PiPizzaBold className="h-5 w-5 text-white" />
-                                    <p className="text-white">Pedidos</p>
-                                </div>
-                                <div className="flex absolute select-none items-end justify-end right-1.5 top-1 font-semibold bg-brand py-1 px-2.5 rounded-full">
-                                    <span className="text-white text-[13px]">7</span>
-                                </div>
-                            </div>
+                        <DropdownMenuItem asChild className="hover:bg-DarkNeutral hover:border hover:border-white border border-transparent rounded-2xl">
+                            <Link href="/carrinho" className="flex p-4 gap-3 items-center">
+                                <PiPizzaBold className="h-5 w-5 text-white" />
+                                <span className="text-white">Pedidos</span>
+                                {totalPedidos > 0 && (
+                                    <span className="ml-auto -my-1 bg-brand py-1 px-2.5 rounded-full font-semibold text-white text-[13px] leading-4">{totalPedidos}</span>
+                                )}
+                            </Link>
                         </DropdownMenuItem>
                         <DropdownMenuSeparator className="my-1.5 bg-border/50" />
                         <DropdownMenuItem onSelect={() => startTransition(() => sair())} className="hover:bg-DarkNeutral hover:border hover:border-white border border-transparent rounded-2xl">
@@ -361,7 +360,7 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                             </button>
                         </DrawerTrigger>
                         {/* className="data-[vaul-drawer-direction=bottom]:max-h-[50vh] data-[vaul-drawer-direction=top]:max-h-[50vh]" */}
-                        <DrawerContent className="text-white bg-back font-secondary pl-2 border-none">
+                        <DrawerContent className="overflow-y-auto text-white bg-back font-secondary pl-2 border-none">
                             <DrawerHeader>
                                 <div className="flex flex-col">
                                     <button type="button" aria-label={textoFoto} onClick={() => inputFoto.current?.click()} className="relative w-fit rounded-full cursor-pointer">
@@ -376,7 +375,7 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                                             <Camera aria-hidden className="size-3.5" />
                                         </span>
                                     </button>
-                                    <DrawerTitle className="text-white font-primary font-semibold mt-2">Olá, {primeiroNome}</DrawerTitle>
+                                    <DrawerTitle className="text-white font-primary font-semibold mt-2 wrap-anywhere">Olá, {primeiroNome}</DrawerTitle>
                                 </div>
                                 <DrawerDescription className="text-brand text-[13px]">
                                     Perfil
@@ -408,15 +407,15 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                                     })
                                 }
                                 <div className="relative w-47 hover:bg-brand rounded-xl group mr-10 font-black">
-                                    <Link href='' passHref>
-                                        <button className="flex group-hover:text-white items-center px-1 py-3 ml-4 text-muted-foreground gap-2">
+                                    <DrawerClose asChild>
+                                        <Link href="/carrinho" className="flex group-hover:text-white items-center px-1 py-3 ml-4 text-muted-foreground gap-2">
                                             <HiOutlineNewspaper className="w-5 h-5" />
                                             Meus Pedidos
-                                        </button>
-                                        <div className="flex absolute select-none right-1.5 top-1 font-semibold bg-brand py-1 px-2.5 rounded-full">
-                                            <span className="text-white text-[13px]">7</span>
-                                        </div>
-                                    </Link>
+                                            {totalPedidos > 0 && (
+                                                <span className="flex absolute select-none right-1.5 top-1 font-semibold bg-brand py-1 px-2.5 rounded-full text-white text-[13px]">{totalPedidos}</span>
+                                            )}
+                                        </Link>
+                                    </DrawerClose>
                                 </div>
                             </div>
                             <DrawerFooter>
@@ -437,7 +436,6 @@ export default function Header({ usuario }: { usuario: UsuarioLogado | null }) {
                             </DrawerFooter>
                         </DrawerContent>
                     </Drawer>
-                </div>
                 </div>
             </div >
         </div >

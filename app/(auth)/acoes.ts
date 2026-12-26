@@ -5,6 +5,7 @@ import { redirect } from "next/navigation"
 import { campos, soNumeros, validarCadastro, type DadosCadastro, type ErrosCadastro } from "@/lib/cadastro"
 import { jpegValido } from "@/lib/avatar"
 import { Prisma } from "@/lib/generated/prisma/client"
+import { podeCadastrar, podeEntrar, zerarTentativas } from "@/lib/limite"
 import { getPrisma } from "@/lib/prisma"
 import { conferirSenha, gerarHash } from "@/lib/senha"
 import { buscarUsuarioLogado, criarSessao, encerrarSessao } from "@/lib/sessao"
@@ -17,7 +18,16 @@ const texto = (dados: FormData, campo: string) => {
   return typeof valor === "string" ? valor : ""
 }
 
+const destino = (form: FormData) => (form.get("pedido") === "1" ? "/carrinho" : "/")
+
 const FOTO_INVALIDA = "Não deu para usar essa foto. Escolha outra."
+
+const MUITAS_TENTATIVAS = "Muitas tentativas. Espere alguns minutos e tente de novo."
+
+// Só a última linha: a mensagem completa do Prisma traz os dados da pessoa
+function registrarFalha(onde: string, erro: unknown) {
+  console.error(`Falha no ${onde}:`, erro instanceof Error ? erro.message.trim().split("\n").at(-1) : "erro desconhecido")
+}
 
 // undefined: nenhuma foto enviada; null: foto inválida
 async function lerFoto(form: FormData) {
@@ -33,15 +43,23 @@ export async function entrar(_anterior: EstadoLogin, form: FormData): Promise<Es
   if (!email || !senha) return { mensagem: "Preencha e-mail e senha." }
   if (email.length > 150 || senha.length > 150) return { mensagem: "E-mail ou senha incorretos." }
 
-  const usuario = await getPrisma().usuario.findUnique({
-    where: { email },
-    select: { id: true, senhaHash: true },
-  })
-  const senhaCorreta = await conferirSenha(senha, usuario?.senhaHash)
-  if (!usuario || !senhaCorreta) return { mensagem: "E-mail ou senha incorretos." }
+  try {
+    if (!(await podeEntrar(email))) return { mensagem: MUITAS_TENTATIVAS }
 
-  await criarSessao(usuario.id, form.get("lembrar") === "on")
-  redirect("/")
+    const usuario = await getPrisma().usuario.findUnique({
+      where: { email },
+      select: { id: true, senhaHash: true },
+    })
+    const senhaCorreta = await conferirSenha(senha, usuario?.senhaHash)
+    if (!usuario || !senhaCorreta) return { mensagem: "E-mail ou senha incorretos." }
+
+    await zerarTentativas(email)
+    await criarSessao(usuario.id, form.get("lembrar") === "on")
+  } catch (erro) {
+    registrarFalha("login", erro)
+    return { mensagem: "Não deu para entrar agora. Tente de novo em instantes." }
+  }
+  redirect(destino(form))
 }
 
 export async function cadastrar(_anterior: EstadoCadastro, form: FormData): Promise<EstadoCadastro> {
@@ -61,6 +79,8 @@ export async function cadastrar(_anterior: EstadoCadastro, form: FormData): Prom
   const { nome, telefone, cep, rua, numero, complemento, bairro, cidade, estado } = dados
   let usuarioId: string
   try {
+    if (!(await podeCadastrar())) return { mensagem: MUITAS_TENTATIVAS }
+
     const usuario = await getPrisma().usuario.create({
       data: {
         nome,
@@ -80,13 +100,12 @@ export async function cadastrar(_anterior: EstadoCadastro, form: FormData): Prom
     if (erro instanceof Prisma.PrismaClientKnownRequestError && erro.code === "P2002") {
       return { mensagem: "Já existe uma conta com este e-mail ou CPF." }
     }
-    // Só a última linha: a mensagem completa do Prisma traz os dados da pessoa
-    console.error("Falha no cadastro:", erro instanceof Error ? erro.message.trim().split("\n").at(-1) : "erro desconhecido")
+    registrarFalha("cadastro", erro)
     return { mensagem: "Não deu para criar a conta agora. Tente de novo em instantes." }
   }
 
   await criarSessao(usuarioId, false)
-  redirect("/")
+  redirect(destino(form))
 }
 
 // Põe ou troca a foto de quem está logado. Devolve a mensagem de erro, se houver

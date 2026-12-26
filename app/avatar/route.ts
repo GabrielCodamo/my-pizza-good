@@ -12,6 +12,8 @@ export async function GET() {
       "Content-Type": "image/jpeg",
       "X-Content-Type-Options": "nosniff",
       "Cache-Control": "private, max-age=86400",
+      // Outra pessoa no mesmo navegador não recebe a foto guardada da anterior
+      Vary: "Cookie",
     },
   })
 }

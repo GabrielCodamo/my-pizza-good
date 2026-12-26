@@ -1,6 +1,6 @@
 import Image from "next/image"
 import { MdAddShoppingCart } from "react-icons/md"
-import { adicionar } from "@/components/carrinho/usar-carrinho"
+import { useAdicionar } from "@/components/carrinho/usar-adicionar"
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { calcularPreco, corDaCategoria, formatarPreco, type Pizza, type Tamanho } from "@/lib/pizza"
 
@@ -11,6 +11,7 @@ type Props = {
 }
 
 export default function MenuCard({ pizza, tamanho, onTamanhoChange }: Props) {
+  const adicionar = useAdicionar()
   const preco = calcularPreco(pizza, tamanho)
 
   return (

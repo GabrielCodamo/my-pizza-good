@@ -1,4 +1,5 @@
 import AvisoCarrinho from "@/components/carrinho/aviso-carrinho"
+import { LogadoProvider } from "@/components/carrinho/usar-adicionar"
 import Footer from "@/components/footer/footer"
 import Header from "@/components/header/header"
 import { buscarUsuarioLogado } from "@/lib/sessao"
@@ -9,7 +10,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
   return (
     <>
       <Header usuario={usuario} />
-      {children}
+      <LogadoProvider logado={usuario !== null}>{children}</LogadoProvider>
       <Footer />
       <AvisoCarrinho />
     </>

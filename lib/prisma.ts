@@ -1,4 +1,5 @@
 import { PrismaPg } from "@prisma/adapter-pg"
+import { conexaoSegura } from "@/lib/conexao"
 import { Prisma, PrismaClient } from "@/lib/generated/prisma/client"
 
 const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient; versaoPrisma?: string }
@@ -20,6 +21,6 @@ export function getPrisma() {
 
   // Guardado no global para o hot reload não abrir uma conexão nova a cada edição
   globalForPrisma.versaoPrisma = versao
-  globalForPrisma.prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString }) })
+  globalForPrisma.prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: conexaoSegura(connectionString) }) })
   return globalForPrisma.prisma
 }

@@ -148,3 +148,13 @@ model Sessao {
 
   @@index([usuarioId])
 }
+
+/// Contagem de tentativas de login e cadastro, para bloquear abusos.
+/// A chave é um hash: não guarda e-mail nem IP
+model Tentativa {
+  chave    String   @id
+  total    Int
+  expiraEm DateTime
+
+  @@index([expiraEm])
+}

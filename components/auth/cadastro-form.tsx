@@ -18,7 +18,7 @@ function Secao({ titulo, children }: { titulo: string; children: ReactNode }) {
   )
 }
 
-export default function CadastroForm() {
+export default function CadastroForm({ pedido }: { pedido: boolean }) {
   const [estado, acao, enviando] = useActionState(cadastrar, {})
   const [dados, setDados] = useState(vazio)
   // Campos mexidos depois do último envio: o erro antigo deles some
@@ -91,9 +91,12 @@ export default function CadastroForm() {
       <h1 className="text-center font-primary font-black text-3xl sm:text-[40px] sm:leading-tight text-white">
         Junte-se à <span className="text-brand">MyPizzaGood</span>
       </h1>
-      <p className="mt-2 text-center text-sm text-[#E5CFCD]">Crie sua conta e peça sua pizza.</p>
+      <p className="mt-2 text-center text-sm text-[#E5CFCD]">{pedido ? "Crie sua conta para continuar seu pedido." : "Crie sua conta e peça sua pizza."}</p>
 
       <form
+        // Usado só se a pessoa enviar antes de a página carregar: sem ele, o navegador
+        // colocaria senha e CPF no endereço da página
+        action={acao}
         onSubmit={(evento) => {
           evento.preventDefault()
           const form = new FormData(evento.currentTarget)
@@ -102,6 +105,7 @@ export default function CadastroForm() {
           startTransition(() => acao(form))
         }}
       >
+        {pedido && <input type="hidden" name="pedido" value="1" />}
         <AvatarInput aoEscolher={(foto) => { avatar.current = foto }} />
 
         <Secao titulo="Informações pessoais">
@@ -139,7 +143,7 @@ export default function CadastroForm() {
       </form>
 
       <p className="mt-6 text-center text-sm text-[#E5CFCD]">
-        Já tem uma conta? <Link href="/login" className="font-bold text-[#FFB3AF] hover:underline">Entre aqui</Link>
+        Já tem uma conta? <Link href={pedido ? "/login?pedido=1" : "/login"} className="font-bold text-[#FFB3AF] hover:underline">Entre aqui</Link>
       </p>
     </div>
   )

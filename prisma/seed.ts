@@ -1,10 +1,11 @@
 import "dotenv/config"
 import { PrismaPg } from "@prisma/adapter-pg"
+import { conexaoSegura } from "../lib/conexao"
 import { PrismaClient } from "../lib/generated/prisma/client"
 import type { Categoria, GrupoOpcao, Tamanho } from "../lib/generated/prisma/enums"
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL }),
+  adapter: new PrismaPg({ connectionString: conexaoSegura(process.env.DATABASE_URL_UNPOOLED || process.env.DATABASE_URL || "") }),
 })
 
 // Preço de cada tamanho, em centavos

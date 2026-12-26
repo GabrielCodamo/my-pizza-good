@@ -1,12 +1,13 @@
 import type { Metadata } from "next"
-import { connection } from "next/server"
+import { redirect } from "next/navigation"
 import Carrinho from "@/components/carrinho/carrinho"
 import { buscarCatalogo } from "@/lib/montagem"
+import { buscarUsuarioLogado } from "@/lib/sessao"
 
 export const metadata: Metadata = { title: "Carrinho | MyPizzaGood" }
 
 export default async function CarrinhoPage() {
-  await connection()
+  if (!(await buscarUsuarioLogado())) redirect("/login?pedido=1")
   const catalogo = await buscarCatalogo()
 
   return (
