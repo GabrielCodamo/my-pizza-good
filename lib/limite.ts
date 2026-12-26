@@ -39,6 +39,11 @@ export async function zerarTentativas(email: string) {
   await getPrisma().tentativa.deleteMany({ where: { chave: hash(`login:conta:${email}`) } })
 }
 
+// Contra quem usa a página para testar cartões roubados
+export async function podePedir(usuarioId: string) {
+  return tentar(`pedido:conta:${usuarioId}`, 20, 60)
+}
+
 // O cadastro avisa quando o CPF ou e-mail já existe; o limite impede testar uma lista deles
 export async function podeCadastrar() {
   return tentar(`cadastro:ip:${await ip()}`, 10, 60)

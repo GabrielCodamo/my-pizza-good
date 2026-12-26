@@ -3,6 +3,7 @@ import type { StatusPedido } from "@/lib/generated/prisma/enums"
 // ABERTO não existe no banco: é o carrinho, que ainda não foi finalizado
 const situacoes: Record<StatusPedido | "ABERTO", { texto: string; cor: string }> = {
   ABERTO: { texto: "Falta finalizar", cor: "text-amarelo" },
+  AGUARDANDO_PAGAMENTO: { texto: "Aguardando pagamento", cor: "text-amarelo" },
   RECEBIDO: { texto: "Recebido", cor: "text-amarelo" },
   EM_PREPARO: { texto: "Em preparo", cor: "text-amarelo" },
   SAIU_PARA_ENTREGA: { texto: "Saiu para entrega", cor: "text-sky-300" },

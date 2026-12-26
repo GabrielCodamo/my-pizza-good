@@ -27,11 +27,18 @@ enum GrupoOpcao {
 }
 
 enum StatusPedido {
+  AGUARDANDO_PAGAMENTO
   RECEBIDO
   EM_PREPARO
   SAIU_PARA_ENTREGA
   ENTREGUE
   CANCELADO
+}
+
+enum FormaPagamento {
+  PIX
+  CARTAO
+  DINHEIRO
 }
 
 model Pizza {
@@ -147,14 +154,25 @@ model Endereco {
   @@index([usuarioId])
 }
 
-/// Pedido já feito. Quem grava é a finalização do pedido, que ainda não existe
+/// Pedido feito no checkout
 model Pedido {
   id        Int          @id @default(autoincrement())
   usuarioId String
   status    StatusPedido @default(RECEBIDO)
 
   /// Itens mais entrega, no momento da compra
-  totalCentavos Int
+  totalCentavos   Int
+  entregaCentavos Int
+
+  formaPagamento  FormaPagamento
+  /// Código do pagamento no Stripe (pi_...). Vazio em pagamento em dinheiro
+  pagamentoStripe String?        @unique
+  /// Quando o Stripe confirmou o pagamento
+  pagoEm          DateTime?
+
+  /// Cópia do endereço: mudar o cadastro não altera pedidos antigos
+  enderecoEntrega String
+  observacao      String?
 
   itens PedidoItem[]
 

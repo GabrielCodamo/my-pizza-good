@@ -1,5 +1,6 @@
 import type { ItemDetalhado } from "@/lib/carrinho"
 import { mascaras } from "@/lib/cadastro"
+import type { Pedido, PedidoItem } from "@/lib/generated/prisma/client"
 import { getPrisma } from "@/lib/prisma"
 
 const NO_BRASIL = { timeZone: "America/Sao_Paulo" }
@@ -7,7 +8,7 @@ const NO_BRASIL = { timeZone: "America/Sao_Paulo" }
 export async function buscarPerfil(usuarioId: string) {
   const { cpf, telefone, criadoEm, _count, ...usuario } = await getPrisma().usuario.findUniqueOrThrow({
     where: { id: usuarioId },
-    select: { nome: true, email: true, cpf: true, telefone: true, criadoEm: true, _count: { select: { pedidos: true } } },
+    select: { nome: true, email: true, cpf: true, telefone: true, criadoEm: true, _count: { select: { pedidos: { where: { status: { notIn: ["AGUARDANDO_PAGAMENTO", "CANCELADO"] } } } } } },
   })
   return {
     ...usuario,
@@ -28,6 +29,14 @@ export async function buscarEndereco(usuarioId: string) {
   return endereco && { ...endereco, cep: mascaras.cep!(endereco.cep), complemento: endereco.complemento ?? "" }
 }
 
+export type Endereco = NonNullable<Awaited<ReturnType<typeof buscarEndereco>>>
+
+export const enderecoEmLinhas = ({ rua, numero, complemento, bairro, cidade, estado, cep }: Endereco) => [
+  `${rua}, ${numero}${complemento && ` - ${complemento}`}`,
+  `${bairro} - ${cidade}/${estado}`,
+  `CEP ${cep}`,
+]
+
 // Do mais novo para o mais antigo
 export async function buscarPedidos(usuarioId: string, limite?: number) {
   const pedidos = await getPrisma().pedido.findMany({
@@ -36,10 +45,24 @@ export async function buscarPedidos(usuarioId: string, limite?: number) {
     take: limite,
     include: { itens: { orderBy: { id: "asc" } } },
   })
-  return pedidos.map(({ id, status, totalCentavos, criadoEm, itens }) => ({
+  return pedidos.map(paraTela)
+}
+
+// null quando o pedido não existe ou é de outra pessoa
+export async function buscarPedido(usuarioId: string, id: number) {
+  const pedido = await getPrisma().pedido.findFirst({ where: { id, usuarioId }, include: { itens: { orderBy: { id: "asc" } } } })
+  return pedido && { ...paraTela(pedido), pagamentoStripe: pedido.pagamentoStripe }
+}
+
+function paraTela({ criadoEm, itens, id, status, formaPagamento, totalCentavos, entregaCentavos, enderecoEntrega, observacao }: Pedido & { itens: PedidoItem[] }) {
+  return {
     id,
     status,
+    formaPagamento,
     totalCentavos,
+    entregaCentavos,
+    enderecoEntrega,
+    observacao,
     data: criadoEm.toLocaleDateString("pt-BR", { ...NO_BRASIL, day: "2-digit", month: "short", year: "numeric" }),
     totalItens: itens.reduce((soma, { quantidade }) => soma + quantidade, 0),
     // No formato que o card do carrinho usa
@@ -55,5 +78,5 @@ export async function buscarPedidos(usuarioId: string, limite?: number) {
         preco: { atual: item.precoCentavos, antigo: null },
       } satisfies ItemDetalhado,
     })),
-  }))
+  }
 }

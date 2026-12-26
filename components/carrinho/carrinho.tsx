@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import { useState, type FormEvent } from "react"
 import { ArrowRight, ShoppingCart } from "lucide-react"
 import ItensDoCarrinho, { useResumoCarrinho } from "@/components/carrinho/itens-do-carrinho"
@@ -10,7 +11,7 @@ import { formatarPreco } from "@/lib/pizza"
 export default function Carrinho({ catalogo }: { catalogo: Catalogo }) {
   const resumo = useResumoCarrinho(catalogo)
   const [avisoCupom, setAvisoCupom] = useState("")
-  const [avisoPedido, setAvisoPedido] = useState("")
+  const router = useRouter()
 
   if (!resumo) return <p className="mt-10 text-texto-fraco">Carregando seu carrinho...</p>
 
@@ -54,11 +55,10 @@ export default function Carrinho({ catalogo }: { catalogo: Catalogo }) {
           <span className="text-white">Total</span>
           <span className="text-3xl font-extrabold text-amarelo">{formatarPreco(total)}</span>
         </div>
-        <button type="button" disabled={subtotal === 0} onClick={() => setAvisoPedido("A finalização do pedido ainda não está disponível.")}
+        <button type="button" disabled={subtotal === 0} onClick={() => router.push("/checkout")}
           className="mt-5 flex h-13 w-full items-center justify-center gap-2 rounded-md bg-brand hover:bg-brand/85 font-primary font-bold text-DarkNeutral cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 transition-colors">
           Finalizar pedido <ArrowRight aria-hidden className="size-4" />
         </button>
-        {avisoPedido && <p role="status" className="mt-3 text-center text-xs text-texto-suave">{avisoPedido}</p>}
       </section>
     </div>
   )

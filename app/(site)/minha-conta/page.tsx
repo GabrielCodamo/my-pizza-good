@@ -9,6 +9,7 @@ import { PedidoAbertoResumido } from "@/components/conta/pedido-aberto"
 import StatusDoPedido from "@/components/conta/status-do-pedido"
 import { buscarPedidos, buscarPerfil } from "@/lib/conta"
 import { buscarCatalogo } from "@/lib/montagem"
+import { sincronizarPendentes } from "@/lib/pagamento"
 import { buscarUsuarioLogado } from "@/lib/sessao"
 
 export const metadata: Metadata = { title: "Minha Conta | MyPizzaGood" }
@@ -18,6 +19,7 @@ const titulo = "flex items-center gap-2.5 font-primary text-lg font-bold upperca
 
 export default async function MinhaContaPage() {
   const usuario = (await buscarUsuarioLogado()) ?? redirect("/login")
+  await sincronizarPendentes(usuario.id)
   const [perfil, recentes, catalogo] = await Promise.all([buscarPerfil(usuario.id), buscarPedidos(usuario.id, 2), buscarCatalogo()])
 
   return (

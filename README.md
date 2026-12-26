@@ -49,6 +49,7 @@ Você precisa do Node.js e de um banco PostgreSQL.
 | `/menu` | Cardápio completo |
 | `/monte-sua-pizza` | Montagem: tamanho, massa e borda, sabores e finalização |
 | `/carrinho` | Pedido atual (pede login) |
+| `/checkout` | Endereço, forma de pagamento e situação do pedido (pede login) |
 | `/minha-conta` | Perfil, pedidos feitos e endereço (pede login) |
 | `/login` e `/cadastro` | Entrar e criar conta |
 
@@ -65,9 +66,16 @@ Você precisa do Node.js e de um banco PostgreSQL.
 
 As cores do site têm nome em `app/globals.css`: `bg-cartao`, `text-amarelo`, `text-texto-suave` e outras.
 
+## Pagamentos
+
+PIX e cartão passam pelo [Stripe](https://stripe.com). Preencha `STRIPE_PUBLISHABLE_KEY` e `STRIPE_SECRET_KEY` no `.env` com as chaves de teste e reinicie o servidor. Sem elas, o checkout aceita só dinheiro.
+
+- Cartão de teste: `4242 4242 4242 4242`, qualquer validade futura e qualquer CVC.
+- O endereço que recebe os avisos do Stripe é `/api/stripe/webhook`. Ele usa `STRIPE_WEBHOOK_SECRET` e é necessário antes de publicar.
+
 ## Ainda não funciona
 
-- Finalizar pedido, pagamento e cupom
+- Cupom de desconto
 - Recuperar senha
 - Botão do WhatsApp e redes sociais
 

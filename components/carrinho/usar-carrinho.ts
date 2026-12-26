@@ -56,6 +56,36 @@ export function remover(chave: string) {
   salvar(ler().filter((item) => chaveDoItem(item) !== chave))
 }
 
+// Enquanto o pedido espera o pagamento, os itens saem do carrinho mas ficam guardados,
+// para voltarem se a pessoa desistir ou o pagamento falhar
+const PAGANDO = "mypizzagood:pagando"
+
+function lerPagamento(): { pedidoId?: number; itens: ItemCarrinho[] } {
+  try {
+    const { pedidoId, itens } = JSON.parse(localStorage.getItem(PAGANDO) ?? "{}")
+    return { pedidoId, itens: lerItens(JSON.stringify(itens ?? [])) }
+  } catch {
+    return { itens: [] }
+  }
+}
+
+export function guardarParaPagamento(pedidoId: number) {
+  localStorage.setItem(PAGANDO, JSON.stringify({ pedidoId, itens: ler() }))
+  salvar([])
+}
+
+export function restaurarCarrinho(pedidoId: number) {
+  const guardado = lerPagamento()
+  if (guardado.pedidoId !== pedidoId) return
+  const chaves = new Set(ler().map(chaveDoItem))
+  localStorage.removeItem(PAGANDO)
+  salvar([...ler(), ...guardado.itens.filter((item) => !chaves.has(chaveDoItem(item)))])
+}
+
+export function esquecerPagamento(pedidoId: number) {
+  if (lerPagamento().pedidoId === pedidoId) localStorage.removeItem(PAGANDO)
+}
+
 export function fecharAviso() {
   aviso = null
   notificar()
