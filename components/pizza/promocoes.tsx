@@ -29,7 +29,7 @@ export default function Promocoes({ pizzas }: { pizzas: Pizza[] }) {
       <section className="flex flex-col bg-back  justify-center items-center w-full">
         {/* No celular, uma barra da largura do card com todas as opções à vista; do tablet para cima, botões soltos */}
         <div className="w-full px-5 sm:px-10 mt-6 flex justify-center">
-          <div role="group" aria-label="Filtrar promoções" className="grid grid-cols-4 w-full max-w-75 p-1 rounded-full bg-[#1F1F1F] ring-1 ring-white/10 sm:flex sm:w-auto sm:max-w-none sm:p-0 sm:gap-2.5 sm:bg-transparent sm:ring-0">
+          <div role="group" aria-label="Filtrar promoções" className="grid grid-cols-4 w-full max-w-75 p-1 rounded-full bg-cartao ring-1 ring-white/10 sm:flex sm:w-auto sm:max-w-none sm:p-0 sm:gap-2.5 sm:bg-transparent sm:ring-0">
             {categories.map((cat) => (
               <Button
                 key={cat.id}
@@ -37,7 +37,7 @@ export default function Promocoes({ pizzas }: { pizzas: Pizza[] }) {
                 onClick={() => setCategoria(cat.id)}
                 className={`h-11 sm:h-8 px-0 py-0 sm:py-5 sm:px-6 font-semibold font-secondary text-[13px] sm:text-[15px] rounded-full cursor-pointer ${categoria === cat.id
                   ? "bg-brand shadow-brand shadow-sm text-DarkNeutral"
-                  : "bg-transparent text-[#D0D0D0] sm:bg-[#353534] sm:text-white"}`}>
+                  : "bg-transparent text-[#D0D0D0] sm:bg-botao sm:text-white"}`}>
                 {cat.label}
               </Button>
             ))}
@@ -58,7 +58,7 @@ export default function Promocoes({ pizzas }: { pizzas: Pizza[] }) {
               </div>
             ))}
             {visiveis.length === 0 && (
-              <p className="w-full py-16 text-center text-[#A3A3A3] font-secondary">Nenhuma promoção nesta categoria no momento.</p>
+              <p className="w-full py-16 text-center text-texto-fraco font-secondary">Nenhuma promoção nesta categoria no momento.</p>
             )}
           </div>
         </div>

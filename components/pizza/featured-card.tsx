@@ -16,7 +16,7 @@ export default function FeaturedCard({ pizza, tamanho, onTamanhoChange }: Props)
   const desconto = preco?.antigo ? Math.round((1 - preco.atual / preco.antigo) * 100) : 0
 
   return (
-    <Card className="h-full gap-0 py-0 rounded-2xl bg-[#1F1F1F] ring-white/10 cursor-pointer transition duration-300 group-hover:-translate-y-1 group-hover:ring-brand/60 group-hover:shadow-[0_16px_40px_-12px_rgba(255,83,82,0.35)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
+    <Card className="h-full gap-0 py-0 rounded-2xl bg-cartao ring-white/10 cursor-pointer transition duration-300 group-hover:-translate-y-1 group-hover:ring-brand/60 group-hover:shadow-[0_16px_40px_-12px_rgba(255,83,82,0.35)] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
       <div className="relative h-52 shrink-0 overflow-hidden">
         <Image
           src={pizza.fotoUrl}
@@ -30,7 +30,7 @@ export default function FeaturedCard({ pizza, tamanho, onTamanhoChange }: Props)
         <span className="absolute top-3 left-3 uppercase text-[10px] py-1 px-3 text-white font-secondary font-semibold bg-black/60 backdrop-blur-sm rounded-full">
           {pizza.categoria}
         </span>
-        <span className="absolute top-3 right-3 text-xs py-1 px-3 text-black font-secondary font-bold bg-[#FABD00] rounded-full">
+        <span className="absolute top-3 right-3 text-xs py-1 px-3 text-black font-secondary font-bold bg-amarelo rounded-full">
           {desconto > 0 ? `-${desconto}%` : "Promoção"}
         </span>
       </div>
@@ -41,7 +41,7 @@ export default function FeaturedCard({ pizza, tamanho, onTamanhoChange }: Props)
       <div className="mt-auto flex flex-col gap-4 p-4">
         <div role="group" aria-label={`Tamanho da ${pizza.nome}`} className="flex items-center gap-3">
           <span className="text-brand/65 font-primary text-xs">TAMANHO</span>
-          <div className="bg-[#1A1A1A] rounded-md h-9 flex justify-center items-center p-2">
+          <div className="bg-campo rounded-md h-9 flex justify-center items-center p-2">
             {pizza.tamanhos.map(({ tamanho: size }) => (
               <button
                 key={size}
@@ -49,8 +49,8 @@ export default function FeaturedCard({ pizza, tamanho, onTamanhoChange }: Props)
                 aria-pressed={size === tamanho}
                 onClick={() => onTamanhoChange(size)}
                 className={`cursor-pointer w-6 h-6 text-xs font-secondary ${size === tamanho
-                  ? "text-white bg-[#353534] rounded-sm"
-                  : "rounded-xs bg-[#1a1a1a] text-gray-400 font-bold"}`}
+                  ? "text-white bg-botao rounded-sm"
+                  : "rounded-xs bg-campo text-gray-400 font-bold"}`}
               >
                 {size}
               </button>
@@ -60,9 +60,9 @@ export default function FeaturedCard({ pizza, tamanho, onTamanhoChange }: Props)
         <div className="flex items-end justify-between border-t border-white/10 pt-4">
           <div className="flex flex-col font-secondary">
             {preco?.antigo != null && (
-              <s className="text-[#9A9A9A] text-xs">{formatarPreco(preco.antigo)}</s>
+              <s className="text-texto-fraco text-xs">{formatarPreco(preco.antigo)}</s>
             )}
-            <span className="text-[#FABD00] text-2xl leading-tight font-extrabold">{preco ? formatarPreco(preco.atual) : "Indisponível"}</span>
+            <span className="text-amarelo text-2xl leading-tight font-extrabold">{preco ? formatarPreco(preco.atual) : "Indisponível"}</span>
           </div>
           <button
             type="button"

@@ -26,6 +26,14 @@ enum GrupoOpcao {
   FINALIZACAO
 }
 
+enum StatusPedido {
+  RECEBIDO
+  EM_PREPARO
+  SAIU_PARA_ENTREGA
+  ENTREGUE
+  CANCELADO
+}
+
 model Pizza {
   id        Int       @id @default(autoincrement())
   nome      String    @unique
@@ -104,6 +112,7 @@ model Usuario {
   senhaHash String
 
   enderecos Endereco[]
+  pedidos   Pedido[]
   sessoes   Sessao[]
   avatar    Avatar?
 
@@ -136,6 +145,49 @@ model Endereco {
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId])
+}
+
+/// Pedido já feito. Quem grava é a finalização do pedido, que ainda não existe
+model Pedido {
+  id        Int          @id @default(autoincrement())
+  usuarioId String
+  status    StatusPedido @default(RECEBIDO)
+
+  /// Itens mais entrega, no momento da compra
+  totalCentavos Int
+
+  itens PedidoItem[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId, criadoEm])
+}
+
+/// Cópia do que foi comprado: mudar preço, nome ou foto da pizza não altera pedidos antigos
+model PedidoItem {
+  id       Int @id @default(autoincrement())
+  pedidoId Int
+
+  nome       String
+  fotos      String[]
+  categorias Categoria[]
+  tamanho    Tamanho
+  fatias     Int?
+  /// true = feita em "Monte sua pizza"
+  montada    Boolean     @default(false)
+  /// Massa, recheio e finalização: [{ rotulo, valor }]
+  extras     Json        @default("[]")
+
+  quantidade    Int
+  /// De uma unidade
+  precoCentavos Int
+
+  pedido Pedido @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+
+  @@index([pedidoId])
 }
 
 /// Cada login ativo. Guarda só o hash do token que fica no cookie

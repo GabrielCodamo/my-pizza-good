@@ -1,36 +1,76 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# MyPizzaGood
 
-## Getting Started
+Site de uma pizzaria: cardápio, promoções, montagem de pizza, carrinho e conta do cliente.
 
-First, run the development server:
+Feito com [Next.js 16](https://nextjs.org), React 19, TypeScript, Tailwind CSS 4, Prisma 7 e PostgreSQL no [Neon](https://neon.com).
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Como rodar
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Você precisa do Node.js e de um banco PostgreSQL.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Instale os pacotes:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+   ```bash
+   npm install
+   ```
 
-## Learn More
+2. Copie o `.env.example` para `.env` e preencha as duas URLs do banco. O `.env` tem a senha e nunca vai para o git.
 
-To learn more about Next.js, take a look at the following resources:
+3. Crie as tabelas e cadastre as pizzas iniciais:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+   ```bash
+   npm run db:deploy
+   npm run db:seed
+   ```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Ligue o site em http://localhost:3000:
 
-## Deploy on Vercel
+   ```bash
+   npm run dev
+   ```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Comandos
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Liga o site para desenvolver |
+| `npm run build` e `npm start` | Gera e liga a versão de produção |
+| `npm run lint` | Procura problemas no código |
+| `npm run db:studio` | Abre uma tela para editar pizzas, preços e promoções |
+| `npm run db:migrate` | Cria uma migração depois de mudar o `schema.prisma` |
+| `npm run db:deploy` | Aplica as migrações no banco |
+| `npm run db:seed` | Cadastra as pizzas iniciais; não duplica nem desfaz edições |
+
+## Páginas
+
+| Endereço | O que é |
+| --- | --- |
+| `/` | Home, com as pizzas em promoção |
+| `/menu` | Cardápio completo |
+| `/monte-sua-pizza` | Montagem: tamanho, massa e borda, sabores e finalização |
+| `/carrinho` | Pedido atual (pede login) |
+| `/minha-conta` | Perfil, pedidos feitos e endereço (pede login) |
+| `/login` e `/cadastro` | Entrar e criar conta |
+
+## Pastas
+
+| Pasta | O que tem |
+| --- | --- |
+| `app/(site)` | Páginas com cabeçalho e rodapé |
+| `app/(auth)` | Login e cadastro |
+| `components` | Partes visuais, separadas por assunto |
+| `lib` | Regras: preços, carrinho, sessão e acesso ao banco |
+| `prisma` | Tabelas, migrações e cadastro inicial |
+| `public` | Imagens |
+
+As cores do site têm nome em `app/globals.css`: `bg-cartao`, `text-amarelo`, `text-texto-suave` e outras.
+
+## Ainda não funciona
+
+- Finalizar pedido, pagamento e cupom
+- Recuperar senha
+- Botão do WhatsApp e redes sociais
+
+## Fotos
+
+A origem e a licença de parte das fotos estão em [public/pizzas/CREDITOS.md](public/pizzas/CREDITOS.md).

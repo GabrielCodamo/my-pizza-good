@@ -15,7 +15,7 @@ export default function MenuCard({ pizza, tamanho, onTamanhoChange }: Props) {
   const preco = calcularPreco(pizza, tamanho)
 
   return (
-    <Card className="relative overflow-visible w-full max-w-80 sm:max-w-none flex min-h-98 justify-center items-center bg-[#2A2A2A] rounded-3xl shadow-[0px_10px_20px_rgba(0,0,0,0.19),0px_6px_6px_rgba(0,0,0,0.23)]">
+    <Card className="relative overflow-visible w-full max-w-80 sm:max-w-none flex min-h-98 justify-center items-center bg-cartao-claro rounded-3xl shadow-[0px_10px_20px_rgba(0,0,0,0.19),0px_6px_6px_rgba(0,0,0,0.23)]">
       <div className="flex absolute -top-10 left-1/2 translate-x-[-47%] w-48 h-48 drop-shadow-[0_20px_30px_rgba(0,0,0,0.8)]">
         <Image
           src={pizza.fotoUrl}
@@ -57,13 +57,13 @@ export default function MenuCard({ pizza, tamanho, onTamanhoChange }: Props) {
           {preco?.antigo != null && (
             <s className="text-gray-400 text-xs font-secondary">{formatarPreco(preco.antigo)}</s>
           )}
-          <span className="text-[#FABD00] text-xl font-secondary font-black">{preco ? formatarPreco(preco.atual) : "Indisponível"}</span>
+          <span className="text-amarelo text-xl font-secondary font-black">{preco ? formatarPreco(preco.atual) : "Indisponível"}</span>
           <button
             type="button"
             aria-label={`Adicionar ${pizza.nome} ao carrinho`}
             disabled={!preco}
             onClick={() => tamanho && adicionar({ tipo: "pronta", pizzaId: pizza.id, tamanho }, pizza.nome)}
-            className="group bg-[#353534] w-9 h-9 flex justify-center items-center cursor-pointer hover:bg-brand rounded-full"
+            className="group bg-botao w-9 h-9 flex justify-center items-center cursor-pointer hover:bg-brand rounded-full"
           >
             <MdAddShoppingCart className="w-4 h-4 group-hover:text-white text-brand" />
           </button>

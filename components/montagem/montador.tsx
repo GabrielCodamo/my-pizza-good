@@ -21,7 +21,7 @@ function Etapa({ numero, titulo, ajuda, children }: { numero: number; titulo: st
       <div className="mb-5 flex items-center gap-3">
         <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand/15 text-sm font-bold text-brand">{numero}</span>
         <h2 id={`etapa-${numero}`} className="font-primary font-bold text-xl sm:text-2xl text-white">{titulo}</h2>
-        {ajuda && <span className="ml-auto rounded-full bg-[#2A2A2A] px-3 py-1 text-[11px] text-[#E5CFCD]">{ajuda}</span>}
+        {ajuda && <span className="ml-auto rounded-full bg-cartao-claro px-3 py-1 text-[11px] text-texto-suave">{ajuda}</span>}
       </div>
       {children}
     </section>
@@ -33,15 +33,15 @@ function Linha({ rotulo, valor, preco }: { rotulo: string; valor?: string; preco
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <dt className="text-[11px] font-semibold uppercase text-[#FFB3AF]">{rotulo}</dt>
-        <dd className={`mt-0.5 text-sm ${valor ? "text-white" : "italic text-[#8A8A8A]"}`}>{valor ?? "Escolha um sabor..."}</dd>
+        <dd className={`mt-0.5 text-sm ${valor ? "text-white" : "italic text-texto-apagado"}`}>{valor ?? "Escolha um sabor..."}</dd>
       </div>
       <span className="shrink-0 text-sm text-white">{preco ? formatarPreco(preco) : "--"}</span>
     </div>
   )
 }
 
-const contorno = (ativo: boolean) => (ativo ? "bg-[#2A2A2A] ring-brand" : "bg-[#1F1F1F] ring-transparent hover:ring-white/20")
-const pilula = (ativo: boolean) => (ativo ? "bg-brand text-DarkNeutral ring-brand" : "bg-[#1F1F1F] text-white ring-white/10 hover:ring-white/30")
+const contorno = (ativo: boolean) => (ativo ? "bg-cartao-claro ring-brand" : "bg-cartao ring-transparent hover:ring-white/20")
+const pilula = (ativo: boolean) => (ativo ? "bg-brand text-DarkNeutral ring-brand" : "bg-cartao text-white ring-white/10 hover:ring-white/30")
 
 export default function Montador({ catalogo }: { catalogo: Catalogo }) {
   const adicionar = useAdicionar()
@@ -58,7 +58,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
   const [filtro, setFiltro] = useState(filtros[0])
 
   if (!tamanho || massaId === undefined) {
-    return <p className="py-16 text-center text-[#A3A3A3]">A montagem de pizzas não está disponível no momento.</p>
+    return <p className="py-16 text-center text-texto-fraco">A montagem de pizzas não está disponível no momento.</p>
   }
 
   const comRecheio = Boolean(massas.find(({ id }) => id === massaId)?.aceitaRecheio)
@@ -80,7 +80,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
     <div className="grid items-start gap-10 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <div className="min-w-0">
         <h1 className="font-primary font-black text-3xl sm:text-5xl text-white">Monte sua pizza</h1>
-        <p className="mt-2 text-sm sm:text-base text-[#E5CFCD]">Do tamanho à borda, cada detalhe do seu jeito.</p>
+        <p className="mt-2 text-sm sm:text-base text-texto-suave">Do tamanho à borda, cada detalhe do seu jeito.</p>
 
         <Etapa numero={1} titulo="Tamanho">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
@@ -89,7 +89,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
                 className={`flex flex-col items-center gap-2 rounded-lg px-3 py-5 ring-1 cursor-pointer transition ${contorno(item.tamanho === tamanho)}`}>
                 <span className="font-primary font-bold text-2xl text-white">{item.tamanho}</span>
                 <span className="text-xs uppercase text-[#FFB3AF]">{item.fatias} fatias</span>
-                <span className="font-bold text-[#FABD00]">{formatarPreco(item.precoCentavos)}</span>
+                <span className="font-bold text-amarelo">{formatarPreco(item.precoCentavos)}</span>
               </button>
             ))}
           </div>
@@ -104,13 +104,13 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
                   <span className="block text-sm font-bold">{massa.nome}</span>
                   {massa.descricao && <span className="block text-[11px] opacity-80">{massa.descricao}</span>}
                 </span>
-                {massa.precoCentavos > 0 && <span className="rounded-full bg-[#FABD00] px-2 py-0.5 text-[11px] font-bold text-black">+{formatarPreco(massa.precoCentavos)}</span>}
+                {massa.precoCentavos > 0 && <span className="rounded-full bg-amarelo px-2 py-0.5 text-[11px] font-bold text-black">+{formatarPreco(massa.precoCentavos)}</span>}
               </button>
             ))}
           </div>
           {comRecheio && (
-            <div className="mt-4 rounded-lg bg-[#1A1A1A] p-4 sm:p-5">
-              <h3 className="text-sm font-semibold text-[#E5CFCD]">Escolha o recheio da borda</h3>
+            <div className="mt-4 rounded-lg bg-campo p-4 sm:p-5">
+              <h3 className="text-sm font-semibold text-texto-suave">Escolha o recheio da borda</h3>
               <div className="mt-3 flex flex-wrap gap-2">
                 {recheios.map((recheio) => (
                   <button key={recheio.id} type="button" aria-pressed={recheio.id === recheioId} onClick={() => setRecheioId(recheio.id)}
@@ -136,7 +136,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
             {visiveis.map((pizza) => (
               <SaborCard key={pizza.id} pizza={pizza} posicao={sabores.indexOf(pizza.id)} total={sabores.length} aoEscolher={() => alternarSabor(pizza.id)} />
             ))}
-            {visiveis.length === 0 && <p className="col-span-full py-10 text-center text-[#A3A3A3]">Nenhum sabor nesta categoria no momento.</p>}
+            {visiveis.length === 0 && <p className="col-span-full py-10 text-center text-texto-fraco">Nenhum sabor nesta categoria no momento.</p>}
           </div>
         </Etapa>
 
@@ -147,8 +147,8 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
                 className={`flex items-center justify-between gap-4 rounded-lg px-5 py-4 text-left ring-1 cursor-pointer transition ${contorno(opcao.id === finalizacaoId)}`}>
                 <span>
                   <span className="block text-sm font-semibold text-white">{opcao.nome}</span>
-                  {opcao.descricao && <span className="mt-0.5 block text-xs text-[#A3A3A3]">{opcao.descricao}</span>}
-                  {opcao.precoCentavos > 0 && <span className="mt-1 block text-xs font-bold text-[#FABD00]">+ {formatarPreco(opcao.precoCentavos)}</span>}
+                  {opcao.descricao && <span className="mt-0.5 block text-xs text-texto-fraco">{opcao.descricao}</span>}
+                  {opcao.precoCentavos > 0 && <span className="mt-1 block text-xs font-bold text-amarelo">+ {formatarPreco(opcao.precoCentavos)}</span>}
                 </span>
                 {opcao.id === finalizacaoId && <Check aria-hidden className="size-5 shrink-0 text-brand" />}
               </button>
@@ -157,12 +157,12 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
         </Etapa>
       </div>
 
-      <aside aria-labelledby="criacao" className="rounded-xl bg-[#2A2A2A] p-6 lg:sticky lg:top-6">
+      <aside aria-labelledby="criacao" className="rounded-xl bg-cartao-claro p-6 lg:sticky lg:top-6">
         <h2 id="criacao" className="border-b border-white/10 pb-4 font-primary font-bold text-xl text-white">Sua criação</h2>
-        <div className="relative mx-auto mt-5 size-36 overflow-hidden rounded-full border-2 border-dashed border-white/15 bg-[#1F1F1F]">
+        <div className="relative mx-auto mt-5 size-36 overflow-hidden rounded-full border-2 border-dashed border-white/15 bg-cartao">
           {sabores.length > 0
             ? <FotoPizza fotos={resumo?.sabores.map(({ fotoUrl }) => fotoUrl) ?? []} alt="Prévia da sua pizza" sizes="144px" />
-            : <span className="flex size-full items-center justify-center px-6 text-center text-xs text-[#8A8A8A]">Escolha um sabor para ver a prévia</span>}
+            : <span className="flex size-full items-center justify-center px-6 text-center text-xs text-texto-apagado">Escolha um sabor para ver a prévia</span>}
         </div>
         {resumo && (
           <>
@@ -177,7 +177,7 @@ export default function Montador({ catalogo }: { catalogo: Catalogo }) {
             </dl>
             <div className="mt-6 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-5">
               <span className="text-white">Total</span>
-              <span className="text-3xl font-extrabold text-[#FABD00]">{formatarPreco(resumo.total)}</span>
+              <span className="text-3xl font-extrabold text-amarelo">{formatarPreco(resumo.total)}</span>
             </div>
           </>
         )}

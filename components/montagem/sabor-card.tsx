@@ -16,7 +16,7 @@ export default function SaborCard({ pizza, posicao, total, aoEscolher }: Props) 
 
   return (
     <button type="button" aria-pressed={escolhida} onClick={aoEscolher}
-      className={`group flex flex-col overflow-hidden rounded-2xl text-left ring-1 cursor-pointer transition ${escolhida ? "bg-[#2A2A2A] ring-2 ring-brand" : "bg-[#1F1F1F] ring-white/10 hover:ring-brand/50"}`}>
+      className={`group flex flex-col overflow-hidden rounded-2xl text-left ring-1 cursor-pointer transition ${escolhida ? "bg-cartao-claro ring-2 ring-brand" : "bg-cartao ring-white/10 hover:ring-brand/50"}`}>
       <span className="relative block h-36 w-full shrink-0">
         <Image src={pizza.fotoUrl} alt="" fill sizes="(min-width: 1280px) 280px, (min-width: 420px) 50vw, 100vw"
           className="object-cover mask-b-from-50% mask-b-to-95% mask-no-repeat" />

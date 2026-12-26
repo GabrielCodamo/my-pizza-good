@@ -16,7 +16,7 @@ export default async function MenuPage() {
                     <h1 className="uppercase text-white text-[19px] sm:text-3xl font-primary font-black">Recomendações</h1>
                     <span className="uppercase font-black italic text-brand font-primary text-[19px] sm:text-3xl">Selecione Abaixo:</span>
                 </div>
-                <p className="font-secondary text-[#A3A3A3] text-[12px] sm:text-base">Preparadas sob o calor da lareira, nossas pizzas utilizam massa fermentada por 72 horas e ingredientes provenientes de produtores artesanais.</p>
+                <p className="font-secondary text-texto-fraco text-[12px] sm:text-base">Preparadas sob o calor da lareira, nossas pizzas utilizam massa fermentada por 72 horas e ingredientes provenientes de produtores artesanais.</p>
             </div>
             <section className="w-full max-w-360 mx-auto px-5 sm:px-10">
                 <Cardapio pizzas={pizzas} />

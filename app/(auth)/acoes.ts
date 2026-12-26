@@ -7,6 +7,7 @@ import { jpegValido } from "@/lib/avatar"
 import { Prisma } from "@/lib/generated/prisma/client"
 import { podeCadastrar, podeEntrar, zerarTentativas } from "@/lib/limite"
 import { getPrisma } from "@/lib/prisma"
+import { registrarFalha } from "@/lib/registrar-falha"
 import { conferirSenha, gerarHash } from "@/lib/senha"
 import { buscarUsuarioLogado, criarSessao, encerrarSessao } from "@/lib/sessao"
 
@@ -23,11 +24,6 @@ const destino = (form: FormData) => (form.get("pedido") === "1" ? "/carrinho" : 
 const FOTO_INVALIDA = "Não deu para usar essa foto. Escolha outra."
 
 const MUITAS_TENTATIVAS = "Muitas tentativas. Espere alguns minutos e tente de novo."
-
-// Só a última linha: a mensagem completa do Prisma traz os dados da pessoa
-function registrarFalha(onde: string, erro: unknown) {
-  console.error(`Falha no ${onde}:`, erro instanceof Error ? erro.message.trim().split("\n").at(-1) : "erro desconhecido")
-}
 
 // undefined: nenhuma foto enviada; null: foto inválida
 async function lerFoto(form: FormData) {

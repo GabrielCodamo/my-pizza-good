@@ -9,6 +9,8 @@ export type Campo = (typeof campos)[number]
 export type DadosCadastro = Record<Campo, string>
 export type ErrosCadastro = Partial<Record<Campo, string>>
 
+export const camposEndereco = ["cep", "rua", "numero", "complemento", "bairro", "cidade", "estado"] as const satisfies readonly Campo[]
+
 export const soNumeros = (texto: string) => texto.replace(/\D/g, "")
 
 export const mascaras: Partial<Record<Campo, (texto: string) => string>> = {
@@ -59,4 +61,11 @@ export function validarCadastro(dados: DadosCadastro) {
     if (dados[campo].length > 150) erros[campo] = "Texto muito longo."
   }
   return erros
+}
+
+// Mesmas regras do cadastro, só para os campos pedidos
+export function validarCampos(dados: Partial<DadosCadastro>, usados: readonly Campo[]) {
+  const vazio = Object.fromEntries(campos.map((campo) => [campo, ""])) as DadosCadastro
+  const erros = validarCadastro({ ...vazio, ...dados })
+  return Object.fromEntries(Object.entries(erros).filter(([campo]) => usados.includes(campo as Campo))) as ErrosCadastro
 }

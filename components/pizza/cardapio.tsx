@@ -29,7 +29,7 @@ export default function Cardapio({ pizzas }: { pizzas: Pizza[] }) {
                         onClick={() => setFiltro(item)}
                         className={`rounded-full py-5 px-6 text-[12px] sm:text-[15px] ${item.label === filtro.label
                             ? "bg-brand shadow-brand shadow-sm"
-                            : "bg-[#353534]"}`}>
+                            : "bg-botao"}`}>
                         {item.label}
                     </Button>
                 ))}
@@ -44,7 +44,7 @@ export default function Cardapio({ pizzas }: { pizzas: Pizza[] }) {
                     />
                 ))}
                 {visiveis.length === 0 && (
-                    <p className="col-span-full py-16 text-center text-[#A3A3A3] font-secondary">Nenhuma pizza nesta categoria no momento.</p>
+                    <p className="col-span-full py-16 text-center text-texto-fraco font-secondary">Nenhuma pizza nesta categoria no momento.</p>
                 )}
             </div>
         </>
