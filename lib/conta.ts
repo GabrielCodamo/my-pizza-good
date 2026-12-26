@@ -51,7 +51,7 @@ export async function buscarPedidos(usuarioId: string, limite?: number) {
 // null quando o pedido não existe ou é de outra pessoa
 export async function buscarPedido(usuarioId: string, id: number) {
   const pedido = await getPrisma().pedido.findFirst({ where: { id, usuarioId }, include: { itens: { orderBy: { id: "asc" } } } })
-  return pedido && { ...paraTela(pedido), pagamentoStripe: pedido.pagamentoStripe }
+  return pedido && { ...paraTela(pedido), pagamentoStripe: pedido.pagamentoStripe, pago: pedido.pagoEm !== null }
 }
 
 function paraTela({ criadoEm, itens, id, status, formaPagamento, totalCentavos, entregaCentavos, enderecoEntrega, observacao }: Pedido & { itens: PedidoItem[] }) {

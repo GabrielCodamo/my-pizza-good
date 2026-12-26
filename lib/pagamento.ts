@@ -70,6 +70,16 @@ export async function sincronizarPendentes(usuarioId: string) {
     sincronizarPagamento(pedido).catch((erro) => registrarFalha("acompanhamento do pagamento", erro))))
 }
 
+// Para o painel: confere os pagamentos abertos na última hora, de qualquer cliente
+export async function sincronizarRecentes() {
+  const recentes = await getPrisma().pedido.findMany({
+    where: { status: "AGUARDANDO_PAGAMENTO", pagamentoStripe: { not: null }, criadoEm: { gt: new Date(Date.now() - 60 * 60 * 1000) } },
+    orderBy: { id: "desc" },
+    take: 10,
+  })
+  await Promise.all(recentes.map((pedido) => sincronizarPagamento(pedido).catch((erro) => registrarFalha("pagamentos no painel", erro))))
+}
+
 // Ao fazer um pedido novo, os que ficaram sem pagar são cancelados
 export async function cancelarPendentes(usuarioId: string) {
   const stripe = getStripe()

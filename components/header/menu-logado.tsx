@@ -3,7 +3,7 @@
 import { startTransition } from "react"
 import Image from "next/image"
 import Link from "next/link"
-import { Camera, CircleUserRound } from "lucide-react"
+import { Camera, ChefHat, CircleUserRound } from "lucide-react"
 import { AiOutlineWhatsApp } from "react-icons/ai"
 import { FaFacebookF } from "react-icons/fa"
 import { FaXTwitter } from "react-icons/fa6"
@@ -67,6 +67,14 @@ export default function MenuLogado({ usuario }: { usuario: UsuarioLogado }) {
                             <span className="text-white">Minha Conta</span>
                         </Link>
                     </DropdownMenuItem>
+                    {usuario.admin && (
+                        <DropdownMenuItem asChild className="hover:bg-DarkNeutral hover:border hover:border-white border border-transparent rounded-2xl">
+                            <Link href="/painel" className="flex p-4 gap-3 items-center">
+                                <ChefHat className="h-5 w-5 text-white" />
+                                <span className="text-white">Painel da pizzaria</span>
+                            </Link>
+                        </DropdownMenuItem>
+                    )}
                     <DropdownMenuItem onSelect={escolherFoto} className="hover:bg-DarkNeutral hover:border hover:border-white border border-transparent rounded-2xl">
                         <div className="flex py-4 gap-3 p-4 items-center">
                             <Camera className="h-5 w-5 text-white" />
@@ -127,6 +135,16 @@ export default function MenuLogado({ usuario }: { usuario: UsuarioLogado }) {
                                     </Link>
                                 </DrawerClose>
                             </div>
+                            {usuario.admin && (
+                                <div className="hover:bg-brand rounded-xl group mr-10 font-black w-47">
+                                    <DrawerClose asChild>
+                                        <Link href="/painel" className="flex group-hover:text-white items-center px-1 py-3 ml-4 text-muted-foreground gap-2">
+                                            <ChefHat className="w-5 h-5" />
+                                            Painel da pizzaria
+                                        </Link>
+                                    </DrawerClose>
+                                </div>
+                            )}
                             {navegacao.map(({ nome, link, Icone }) => (
                                 <div key={link} className="hover:bg-brand rounded-xl group mr-10 font-black w-47">
                                     <DrawerClose asChild>

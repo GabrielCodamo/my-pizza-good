@@ -118,6 +118,9 @@ model Usuario {
   /// Hash da senha; a senha em si nunca é salva
   senhaHash String
 
+  /// true = pessoa da pizzaria, que pode abrir o painel de pedidos
+  admin Boolean @default(false)
+
   enderecos Endereco[]
   pedidos   Pedido[]
   sessoes   Sessao[]

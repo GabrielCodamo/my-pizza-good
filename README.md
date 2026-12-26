@@ -51,6 +51,7 @@ Você precisa do Node.js e de um banco PostgreSQL.
 | `/carrinho` | Pedido atual (pede login) |
 | `/checkout` | Endereço, forma de pagamento e situação do pedido (pede login) |
 | `/minha-conta` | Perfil, pedidos feitos e endereço (pede login) |
+| `/painel` | Pedidos da pizzaria (só contas com `admin` ligado) |
 | `/login` e `/cadastro` | Entrar e criar conta |
 
 ## Pastas
@@ -72,6 +73,10 @@ PIX e cartão passam pelo [Stripe](https://stripe.com). Preencha `STRIPE_PUBLISH
 
 - Cartão de teste: `4242 4242 4242 4242`, qualquer validade futura e qualquer CVC.
 - O endereço que recebe os avisos do Stripe é `/api/stripe/webhook`. Ele usa `STRIPE_WEBHOOK_SECRET` e é necessário antes de publicar.
+
+## Painel da pizzaria
+
+Para liberar uma conta, rode `npm run db:studio`, abra a tabela `Usuario` e marque `admin` como `true`. Para tirar o acesso, volte para `false`.
 
 ## Ainda não funciona
 

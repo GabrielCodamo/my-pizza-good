@@ -6,22 +6,6 @@ import { Check, Copy } from "lucide-react"
 import { esquecerPagamento, restaurarCarrinho } from "@/components/carrinho/usar-carrinho"
 import { botaoPrincipal } from "@/components/checkout/partes"
 
-// Busca a situação de novo de tempos em tempos, só com a página à vista
-export function AtualizarSozinho({ segundos }: { segundos: number }) {
-  const router = useRouter()
-  useEffect(() => {
-    const atualizar = () => { if (document.visibilityState === "visible") router.refresh() }
-    const relogio = setInterval(atualizar, segundos * 1000)
-    // Quem foi pagar em outra aba ou no aplicativo do banco vê o resultado assim que volta
-    document.addEventListener("visibilitychange", atualizar)
-    return () => {
-      clearInterval(relogio)
-      document.removeEventListener("visibilitychange", atualizar)
-    }
-  }, [router, segundos])
-  return null
-}
-
 // Pedido confirmado: a cópia do carrinho não é mais necessária
 export function PedidoConfirmado({ pedidoId }: { pedidoId: number }) {
   useEffect(() => esquecerPagamento(pedidoId), [pedidoId])

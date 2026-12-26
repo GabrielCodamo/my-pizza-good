@@ -3,11 +3,12 @@ import type { ReactNode } from "react"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { CircleCheck, CircleX, CreditCard, MapPin, QrCode } from "lucide-react"
-import { AtualizarSozinho, CopiarCodigo, PedidoConfirmado, VoltarAoCheckout } from "@/components/checkout/acompanhar"
+import { CopiarCodigo, PedidoConfirmado, VoltarAoCheckout } from "@/components/checkout/acompanhar"
+import AtualizarSozinho from "@/components/comum/atualizar-sozinho"
 import { Cartao, Colunas, ResumoPedido } from "@/components/checkout/partes"
 import StatusDoPedido from "@/components/conta/status-do-pedido"
 import { buscarPedido } from "@/lib/conta"
-import type { FormaPagamento } from "@/lib/generated/prisma/enums"
+import type { FormaPagamento, StatusPedido } from "@/lib/generated/prisma/enums"
 import { sincronizarPagamento } from "@/lib/pagamento"
 import { registrarFalha } from "@/lib/registrar-falha"
 import { buscarUsuarioLogado } from "@/lib/sessao"
@@ -16,6 +17,12 @@ import { stripeEmTeste } from "@/lib/stripe"
 export const metadata: Metadata = { title: "Seu pedido | MyPizzaGood" }
 
 const nomeDaForma: Record<FormaPagamento, string> = { PIX: "PIX", CARTAO: "Cartão", DINHEIRO: "Dinheiro na entrega" }
+
+const andamento: Partial<Record<StatusPedido, { titulo: string; texto: string }>> = {
+  EM_PREPARO: { titulo: "Sua pizza está no forno!", texto: "Já estamos preparando o seu pedido." },
+  SAIU_PARA_ENTREGA: { titulo: "Saiu para entrega!", texto: "Seu pedido está a caminho." },
+  ENTREGUE: { titulo: "Pedido entregue", texto: "Bom apetite!" },
+}
 
 export default async function PedidoPage({ params }: { params: Promise<{ id: string }> }) {
   const usuario = (await buscarUsuarioLogado()) ?? redirect("/login")
@@ -30,13 +37,18 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
   const aguardando = status === "AGUARDANDO_PAGAMENTO"
   const pix = pagamento?.next_action?.pix_display_qr_code
 
-  let titulo = "Pedido confirmado!"
-  let texto = "Recebemos o seu pedido e já vamos preparar."
+  let { titulo, texto } = andamento[status] ?? { titulo: "Pedido confirmado!", texto: "Recebemos o seu pedido e já vamos preparar." }
   let painel: ReactNode = <Situacao icone={<CircleCheck aria-hidden className="size-8 text-emerald-300" />}>
-    {pedido.formaPagamento === "DINHEIRO" ? "Pague em dinheiro quando a pizza chegar." : "Pagamento aprovado."}
+    {pedido.formaPagamento === "DINHEIRO" ? status === "ENTREGUE" ? "Pagamento em dinheiro, na entrega." : "Pague em dinheiro quando a pizza chegar." : "Pagamento aprovado."}
   </Situacao>
 
-  if (status === "CANCELADO") {
+  if (status === "CANCELADO" && (pedido.pago || pedido.formaPagamento === "DINHEIRO")) {
+    titulo = "Pedido cancelado"
+    texto = "A pizzaria cancelou este pedido."
+    painel = <Situacao icone={<CircleX aria-hidden className="size-8 text-brand" />}>
+      {pedido.pago ? "Este pedido já estava pago. Fale com a pizzaria sobre a devolução do valor." : "Nada foi cobrado por este pedido."}
+    </Situacao>
+  } else if (status === "CANCELADO") {
     titulo = "Pedido cancelado"
     texto = "Nada foi cobrado por este pedido."
     painel = (
@@ -84,7 +96,7 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="flex-1 w-full bg-back font-secondary">
-      {aguardando && <AtualizarSozinho segundos={5} />}
+      {status !== "ENTREGUE" && status !== "CANCELADO" && <AtualizarSozinho segundos={aguardando ? 5 : 30} />}
       {!aguardando && status !== "CANCELADO" && <PedidoConfirmado pedidoId={pedido.id} />}
       <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-20 sm:px-10 sm:pt-12">
         <div role="status">

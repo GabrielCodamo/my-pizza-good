@@ -6,7 +6,7 @@ import { getPrisma } from "@/lib/prisma"
 const COOKIE = "sessao"
 const DIA = 24 * 60 * 60 * 1000
 
-export type UsuarioLogado = { id: string; nome: string; avatarUrl: string | null }
+export type UsuarioLogado = { id: string; nome: string; avatarUrl: string | null; admin: boolean }
 
 const hashDoToken = (token: string) => createHash("sha256").update(token).digest("hex")
 
@@ -43,11 +43,11 @@ export const buscarUsuarioLogado = cache(async (): Promise<UsuarioLogado | null>
 
   const sessao = await getPrisma().sessao.findUnique({
     where: { tokenHash: hashDoToken(token), expiraEm: { gt: new Date() } },
-    select: { usuario: { select: { id: true, nome: true, avatar: { select: { atualizadoEm: true } } } } },
+    select: { usuario: { select: { id: true, nome: true, admin: true, avatar: { select: { atualizadoEm: true } } } } },
   })
   if (!sessao) return null
 
-  const { id, nome, avatar } = sessao.usuario
+  const { id, nome, admin, avatar } = sessao.usuario
   // A data na URL faz o navegador buscar de novo quando a foto ou a conta mudar
-  return { id, nome, avatarUrl: avatar && `/avatar?v=${avatar.atualizadoEm.getTime()}` }
+  return { id, nome, admin, avatarUrl: avatar && `/avatar?v=${avatar.atualizadoEm.getTime()}` }
 })
