@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Categoria {
+  SALGADA
+  DOCE
+  VEGANA
+}
+
+enum Tamanho {
+  P
+  M
+  G
+  GG
+}
+
+enum GrupoOpcao {
+  MASSA
+  RECHEIO
+  FINALIZACAO
+}
+
+model Pizza {
+  id        Int       @id @default(autoincrement())
+  nome      String    @unique
+  descricao String
+  categoria Categoria
+
+  /// Caminho em /public ou URL do arquivo; a imagem em si não fica no banco
+  fotoUrl String
+
+  /// Aparece na seção de promoções da Home
+  emPromocao Boolean @default(false)
+
+  /// false = some do site sem ser apagada
+  ativo Boolean @default(true)
+
+  tamanhos PizzaTamanho[]
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Tamanhos em que cada pizza é vendida, com o preço de cada um
+model PizzaTamanho {
+  pizzaId Int
+  tamanho Tamanho
+
+  /// Em centavos (7000 = R$ 70,00)
+  precoCentavos            Int
+  /// Opcional: vale com a pizza em promoção, e o preço normal aparece riscado
+  precoPromocionalCentavos Int?
+
+  pizza Pizza @relation(fields: [pizzaId], references: [id], onDelete: Cascade)
+
+  @@id([pizzaId, tamanho])
+}
+
+/// Fatias de cada tamanho e preço dele em "Monte sua pizza"
+model TamanhoMontagem {
+  tamanho       Tamanho @id
+  fatias        Int
+  precoCentavos Int
+}
+
+/// Massas, recheios de borda e finalizações de "Monte sua pizza".
+/// Os sabores são as próprias pizzas do cardápio
+model OpcaoMontagem {
+  id        Int        @id @default(autoincrement())
+  grupo     GrupoOpcao
+  nome      String
+  descricao String?
+
+  /// Somado ao preço da pizza
+  precoCentavos Int @default(0)
+
+  /// Só para massas: true = o cliente também escolhe um recheio de borda
+  aceitaRecheio Boolean @default(false)
+
+  /// Posição na tela
+  ordem Int     @default(0)
+  /// false = some do site sem ser apagada
+  ativo Boolean @default(true)
+
+  @@unique([grupo, nome])
+}
+
+model Usuario {
+  id       String @id @default(cuid())
+  nome     String
+  /// Sempre em minúsculas
+  email    String @unique
+  /// Só números
+  cpf      String @unique
+  telefone String
+
+  /// Hash da senha; a senha em si nunca é salva
+  senhaHash String
+
+  enderecos Endereco[]
+  sessoes   Sessao[]
+  avatar    Avatar?
+
+  criadoEm     DateTime @default(now())
+  atualizadoEm DateTime @updatedAt
+}
+
+/// Foto de perfil: JPEG de 256x256 (uns 20 KB). Fica em tabela separada para não
+/// ser carregada junto com o usuário a cada página
+model Avatar {
+  usuarioId    String   @id
+  imagem       Bytes
+  atualizadoEm DateTime @updatedAt
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+}
+
+/// Tabela separada para o cliente poder ter mais de um endereço de entrega
+model Endereco {
+  id          Int     @id @default(autoincrement())
+  usuarioId   String
+  cep         String
+  rua         String
+  numero      String
+  complemento String?
+  bairro      String
+  cidade      String
+  estado      String
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+}
+
+/// Cada login ativo. Guarda só o hash do token que fica no cookie
+model Sessao {
+  tokenHash String   @id
+  usuarioId String
+  expiraEm  DateTime
+
+  usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+
+  @@index([usuarioId])
+}

@@ -7,7 +7,7 @@ export default function Footer() {
         <div className="bg-[#0E0E0E] p-8 w-full flex flex-col sm:flex-row border-[#0E0E0E] ">
             <div className="sm:w-[35%] flex flex-col items-center sm:items-start justify-center">
                 <span className="text-brand font-primary italic">MyPizzaGood</span>
-                <p className="text-[#71717A] hidden lg:text-[13.5px] text-xs font-secondary sm:text-md sm:flex">A verdadeira experiência da pizza artesanal, direto do nosso forno a lenha para a sua mesa. A MyPizzaGood Agradece por nos escolher com sua prefência.</p>
+                <p className="text-[#71717A] hidden lg:text-[13.5px] text-xs font-secondary sm:text-md sm:flex">A verdadeira experiência da pizza artesanal, direto do nosso forno a lenha para a sua mesa. A MyPizzaGood agradece a sua preferência.</p>
             </div>
             <div className="flex flex-col justify-center sm:hidden items-center">
                 <div className="flex justify-center items-center p-4 gap-5">

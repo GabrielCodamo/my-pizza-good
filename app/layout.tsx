@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Epilogue } from "next/font/google";
 import "./globals.css";
-import Footer from "@/components/footer/footer";
-import Header from "@/components/header/header";
 
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -29,13 +27,11 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="pt-BR"
       className={`${plusJakartaSans.variable} ${epilogue.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <Header />
         {children}
-        <Footer />
       </body>
     </html>
   );
