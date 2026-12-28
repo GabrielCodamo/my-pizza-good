@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:equipe": "node scripts/equipe.mjs",
+    "equipe:senha": "tsx scripts/senha-equipe.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
