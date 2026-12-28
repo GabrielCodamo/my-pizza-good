@@ -51,7 +51,7 @@ Você precisa do Node.js e de um banco PostgreSQL.
 | `/carrinho` | Pedido atual (pede login) |
 | `/checkout` | Endereço, forma de pagamento e situação do pedido (pede login) |
 | `/minha-conta` | Perfil, pedidos feitos e endereço (pede login) |
-| `/painel` | Pedidos da pizzaria (só contas com `admin` ligado) |
+| `/painel` | Pedidos da pizzaria (só no servidor da equipe) |
 | `/login` e `/cadastro` | Entrar e criar conta |
 
 ## Pastas
@@ -76,7 +76,16 @@ PIX e cartão passam pelo [Stripe](https://stripe.com). Preencha `STRIPE_PUBLISH
 
 ## Painel da pizzaria
 
-Para liberar uma conta, rode `npm run db:studio`, abra a tabela `Usuario` e marque `admin` como `true`. Para tirar o acesso, volte para `false`.
+O cliente e a equipe usam servidores separados. Rode cada um em um terminal:
+
+- `npm run dev`: site do cliente, em http://localhost:3000
+- `npm run dev:equipe`: só a área da equipe, em http://localhost:3001
+
+Os dois usam o mesmo banco. Conta de cliente não entra na área da equipe, e conta da equipe não entra no site.
+
+Para uma conta ser da equipe, rode `npm run db:studio`, abra a tabela `Usuario` e marque `admin` como `true`. Ela deixa de entrar no site do cliente.
+
+A equipe leva o pedido até "Saiu para entrega". Nessa hora é criado um código de 4 números, que só o cliente vê. O pedido termina quando a equipe digita esse código. O botão "Já recebi" do cliente é só um aviso, que ele pode desfazer: a equipe confere e toca em "Confirmar entrega". Se nada disso acontecer, a equipe pode encerrar sem código 2 horas depois da saída. O cliente ouve um som a cada etapa, em Meus Pedidos e na página do pedido.
 
 ## Ainda não funciona
 

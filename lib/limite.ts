@@ -44,6 +44,11 @@ export async function podePedir(usuarioId: string) {
   return tentar(`pedido:conta:${usuarioId}`, 20, 60)
 }
 
+// São só 10 mil códigos: sem limite, daria para testar todos
+export async function podeConferirCodigo(pedidoId: number) {
+  return tentar(`entrega:pedido:${pedidoId}`, 10, 15)
+}
+
 // O cadastro avisa quando o CPF ou e-mail já existe; o limite impede testar uma lista deles
 export async function podeCadastrar() {
   return tentar(`cadastro:ip:${await ip()}`, 10, 60)

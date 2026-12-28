@@ -1,9 +1,12 @@
 import { createHash, randomBytes } from "node:crypto"
 import { cache } from "react"
 import { cookies } from "next/headers"
+import { servidorDaEquipe } from "@/lib/area"
 import { getPrisma } from "@/lib/prisma"
 
-const COOKIE = "sessao"
+// No mesmo computador, localhost:3000 e localhost:3001 dividem os cookies:
+// com nomes diferentes, dá para usar as duas contas ao mesmo tempo
+const COOKIE = servidorDaEquipe ? "sessao_equipe" : "sessao"
 const DIA = 24 * 60 * 60 * 1000
 
 export type UsuarioLogado = { id: string; nome: string; avatarUrl: string | null; admin: boolean }
@@ -48,6 +51,8 @@ export const buscarUsuarioLogado = cache(async (): Promise<UsuarioLogado | null>
   if (!sessao) return null
 
   const { id, nome, admin, avatar } = sessao.usuario
+  // Conta de cliente não vale na área da equipe, nem conta da equipe no site do cliente
+  if (admin !== servidorDaEquipe) return null
   // A data na URL faz o navegador buscar de novo quando a foto ou a conta mudar
   return { id, nome, admin, avatarUrl: avatar && `/avatar?v=${avatar.atualizadoEm.getTime()}` }
 })

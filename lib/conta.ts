@@ -54,7 +54,11 @@ export async function buscarPedido(usuarioId: string, id: number) {
   return pedido && { ...paraTela(pedido), pagamentoStripe: pedido.pagamentoStripe, pago: pedido.pagoEm !== null }
 }
 
-function paraTela({ criadoEm, itens, id, status, formaPagamento, totalCentavos, entregaCentavos, enderecoEntrega, observacao }: Pedido & { itens: PedidoItem[] }) {
+const hora = (data: Date | null) => data?.toLocaleTimeString("pt-BR", { ...NO_BRASIL, hour: "2-digit", minute: "2-digit" }) ?? null
+
+export type PedidoDaConta = ReturnType<typeof paraTela>
+
+function paraTela({ criadoEm, pagoEm, preparoEm, saiuEm, entregueEm, avisoRecebidoEm, codigoEntrega, itens, id, status, formaPagamento, totalCentavos, entregaCentavos, enderecoEntrega, observacao }: Pedido & { itens: PedidoItem[] }) {
   return {
     id,
     status,
@@ -63,6 +67,10 @@ function paraTela({ criadoEm, itens, id, status, formaPagamento, totalCentavos, 
     entregaCentavos,
     enderecoEntrega,
     observacao,
+    // O código só serve enquanto a pizza está na rua
+    codigoEntrega: status === "SAIU_PARA_ENTREGA" ? codigoEntrega : null,
+    avisouRecebimento: hora(avisoRecebidoEm),
+    horarios: { recebido: hora(pagoEm ?? criadoEm), preparo: hora(preparoEm), saiu: hora(saiuEm), entregue: hora(entregueEm) },
     data: criadoEm.toLocaleDateString("pt-BR", { ...NO_BRASIL, day: "2-digit", month: "short", year: "numeric" }),
     totalItens: itens.reduce((soma, { quantidade }) => soma + quantidade, 0),
     // No formato que o card do carrinho usa

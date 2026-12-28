@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:equipe": "node scripts/equipe.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -2,19 +2,21 @@
 
 import { useState, useTransition } from "react"
 import { ArrowRight, Undo2 } from "lucide-react"
-import { mudarSituacao } from "@/app/(site)/painel/acoes"
+import CodigoEntrega from "@/components/painel/codigo-entrega"
+import { mudarSituacao } from "@/app/(equipe)/painel/acoes"
 import type { StatusPedido } from "@/lib/generated/prisma/enums"
 import { etapasDe } from "@/lib/situacao"
 
 const textoDaProxima: Partial<Record<StatusPedido, string>> = {
   EM_PREPARO: "Começar o preparo",
   SAIU_PARA_ENTREGA: "Saiu para entrega",
-  ENTREGUE: "Marcar como entregue",
 }
 
 const discreto = "flex min-h-11 items-center gap-1.5 rounded-lg px-3 text-xs font-bold text-texto-suave transition-colors hover:text-white cursor-pointer disabled:cursor-wait disabled:opacity-50"
 
-export default function AcoesPedido({ id, status, pago }: { id: number; status: StatusPedido; pago: boolean }) {
+type Props = { id: number; status: StatusPedido; pago: boolean; podeEncerrarSemCodigo: boolean; clienteRecebeu: string | null }
+
+export default function AcoesPedido({ id, status, pago, podeEncerrarSemCodigo, clienteRecebeu }: Props) {
   const [salvando, iniciar] = useTransition()
   const [confirmando, setConfirmando] = useState(false)
   const [erro, setErro] = useState("")
@@ -52,6 +54,7 @@ export default function AcoesPedido({ id, status, pago }: { id: number; status: 
               {textoDaProxima[proxima]} <ArrowRight aria-hidden className="size-4" />
             </button>
           )}
+          {status === "SAIU_PARA_ENTREGA" && <CodigoEntrega id={id} pago={pago} podeEncerrarSemCodigo={podeEncerrarSemCodigo} clienteRecebeu={clienteRecebeu} />}
           <div className="mt-1 flex flex-wrap justify-between">
             {anterior ? <button type="button" disabled={salvando} onClick={() => mudar(anterior)} className={discreto}><Undo2 aria-hidden className="size-3.5" /> Voltar etapa</button> : <span />}
             {podeCancelar && <button type="button" disabled={salvando} onClick={() => setConfirmando(true)} className={discreto}>Cancelar pedido</button>}

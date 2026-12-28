@@ -84,3 +84,22 @@ export async function atualizarEndereco(_anterior: EstadoConta, form: FormData):
   refresh()
   return { salvo: true, mensagem: "Endereço atualizado!" }
 }
+
+// O cliente avisa que a pizza chegou, ou desfaz o aviso. Não encerra o pedido: isso é com a equipe
+export async function avisarRecebimento(pedidoId: number, recebeu: boolean): Promise<{ erro?: string }> {
+  const logado = await buscarUsuarioLogado()
+  if (!logado) return { erro: "Sua sessão terminou. Entre de novo para avisar." }
+  if (!Number.isInteger(pedidoId) || typeof recebeu !== "boolean") return { erro: "Pedido não encontrado." }
+
+  try {
+    const { count } = await getPrisma().pedido.updateMany({
+      where: { id: pedidoId, usuarioId: logado.id, status: "SAIU_PARA_ENTREGA" },
+      data: { avisoRecebidoEm: recebeu ? new Date() : null },
+    })
+    refresh()
+    return count === 0 ? { erro: "Este pedido não está mais em entrega." } : {}
+  } catch (erro) {
+    registrarFalha("recebimento do pedido", erro)
+    return { erro: "Não deu para salvar agora. Tente de novo em instantes." }
+  }
+}

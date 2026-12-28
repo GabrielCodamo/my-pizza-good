@@ -2,16 +2,19 @@ import type { Metadata } from "next"
 import type { ReactNode } from "react"
 import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
-import { CircleCheck, CircleX, CreditCard, MapPin, QrCode } from "lucide-react"
+import { CircleCheck, CircleX, CreditCard, MapPin, PackageCheck, QrCode } from "lucide-react"
 import { CopiarCodigo, PedidoConfirmado, VoltarAoCheckout } from "@/components/checkout/acompanhar"
 import AtualizarSozinho from "@/components/comum/atualizar-sozinho"
 import { Cartao, Colunas, ResumoPedido } from "@/components/checkout/partes"
+import AvisoEtapas from "@/components/conta/aviso-etapas"
+import EtapasDoPedido from "@/components/conta/etapas-do-pedido"
 import StatusDoPedido from "@/components/conta/status-do-pedido"
 import { buscarPedido } from "@/lib/conta"
 import type { FormaPagamento, StatusPedido } from "@/lib/generated/prisma/enums"
 import { sincronizarPagamento } from "@/lib/pagamento"
 import { registrarFalha } from "@/lib/registrar-falha"
 import { buscarUsuarioLogado } from "@/lib/sessao"
+import { estaEmAndamento } from "@/lib/situacao"
 import { stripeEmTeste } from "@/lib/stripe"
 
 export const metadata: Metadata = { title: "Seu pedido | MyPizzaGood" }
@@ -20,7 +23,7 @@ const nomeDaForma: Record<FormaPagamento, string> = { PIX: "PIX", CARTAO: "Cart�
 
 const andamento: Partial<Record<StatusPedido, { titulo: string; texto: string }>> = {
   EM_PREPARO: { titulo: "Sua pizza está no forno!", texto: "Já estamos preparando o seu pedido." },
-  SAIU_PARA_ENTREGA: { titulo: "Saiu para entrega!", texto: "Seu pedido está a caminho." },
+  SAIU_PARA_ENTREGA: { titulo: "Sua pizza está a caminho!", texto: "Deixe o código abaixo à mão." },
   ENTREGUE: { titulo: "Pedido entregue", texto: "Bom apetite!" },
 }
 
@@ -96,13 +99,14 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
 
   return (
     <main className="flex-1 w-full bg-back font-secondary">
-      {status !== "ENTREGUE" && status !== "CANCELADO" && <AtualizarSozinho segundos={aguardando ? 5 : 30} />}
+      {estaEmAndamento(status) && <AtualizarSozinho segundos={aguardando ? 5 : 10} emSegundoPlano />}
       {!aguardando && status !== "CANCELADO" && <PedidoConfirmado pedidoId={pedido.id} />}
       <div className="mx-auto w-full max-w-7xl px-5 pt-8 pb-20 sm:px-10 sm:pt-12">
         <div role="status">
           <h1 className="font-primary text-4xl font-black text-white sm:text-5xl">{titulo}</h1>
           <p className="mt-2 text-sm text-texto-suave sm:text-base">{texto}</p>
         </div>
+        <div className="mt-5 empty:hidden"><AvisoEtapas pedidos={[{ id: pedido.id, status }]} /></div>
         <Colunas
           resumo={
             <ResumoPedido linhas={pedido.itens.map(({ id: chave, item, detalhe }) => ({ chave, item, detalhe }))} entrega={pedido.entregaCentavos} total={pedido.totalCentavos}>
@@ -110,6 +114,11 @@ export default async function PedidoPage({ params }: { params: Promise<{ id: str
             </ResumoPedido>
           }
         >
+          {!aguardando && status !== "CANCELADO" && (
+            <Cartao icone={<PackageCheck className="size-4.5" />} titulo="Acompanhe o pedido">
+              <EtapasDoPedido pedido={{ ...pedido, status }} />
+            </Cartao>
+          )}
           <Cartao icone={pedido.formaPagamento === "PIX" ? <QrCode className="size-4.5" /> : <CreditCard className="size-4.5" />}
             titulo={`Pedido #${pedido.id}`} acao={<StatusDoPedido status={status} />}>
             <p className="mb-4 text-sm text-texto-suave">Forma de pagamento: <strong className="text-white">{nomeDaForma[pedido.formaPagamento]}</strong></p>

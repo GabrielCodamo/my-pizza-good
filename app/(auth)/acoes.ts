@@ -2,6 +2,7 @@
 
 import { refresh } from "next/cache"
 import { redirect } from "next/navigation"
+import { servidorDaEquipe } from "@/lib/area"
 import { campos, soNumeros, validarCadastro, type DadosCadastro, type ErrosCadastro } from "@/lib/cadastro"
 import { jpegValido } from "@/lib/avatar"
 import { Prisma } from "@/lib/generated/prisma/client"
@@ -33,29 +34,39 @@ async function lerFoto(form: FormData) {
   return jpegValido(bytes) ? bytes : null
 }
 
-export async function entrar(_anterior: EstadoLogin, form: FormData): Promise<EstadoLogin> {
+// Confere e-mail e senha e abre a sessão. Devolve o que mostrar na tela se não der certo
+async function autenticar(form: FormData): Promise<EstadoLogin | null> {
   const email = texto(form, "email").trim().toLowerCase()
   const senha = texto(form, "senha")
-  if (!email || !senha) return { mensagem: "Preencha e-mail e senha." }
-  if (email.length > 150 || senha.length > 150) return { mensagem: "E-mail ou senha incorretos." }
+  if (!email || !senha) return { mensagem: servidorDaEquipe ? "Preencha usuário e senha." : "Preencha e-mail e senha." }
+  const incorretos = { mensagem: servidorDaEquipe ? "Usuário ou senha incorretos." : "E-mail ou senha incorretos." }
+  if (email.length > 150 || senha.length > 150) return incorretos
 
   try {
     if (!(await podeEntrar(email))) return { mensagem: MUITAS_TENTATIVAS }
 
     const usuario = await getPrisma().usuario.findUnique({
       where: { email },
-      select: { id: true, senhaHash: true },
+      select: { id: true, senhaHash: true, admin: true },
     })
     const senhaCorreta = await conferirSenha(senha, usuario?.senhaHash)
-    if (!usuario || !senhaCorreta) return { mensagem: "E-mail ou senha incorretos." }
+    if (!usuario || !senhaCorreta) return incorretos
 
     await zerarTentativas(email)
+    // Cada servidor só aceita o seu tipo de conta
+    if (usuario.admin !== servidorDaEquipe) {
+      return { mensagem: servidorDaEquipe ? "Esta conta é de cliente. Entre pelo site da pizzaria." : "Esta conta é da equipe. Entre pela área da equipe." }
+    }
     await criarSessao(usuario.id, form.get("lembrar") === "on")
   } catch (erro) {
     registrarFalha("login", erro)
     return { mensagem: "Não deu para entrar agora. Tente de novo em instantes." }
   }
-  redirect(destino(form))
+  return null
+}
+
+export async function entrar(_anterior: EstadoLogin, form: FormData): Promise<EstadoLogin> {
+  return (await autenticar(form)) ?? redirect(servidorDaEquipe ? "/painel" : destino(form))
 }
 
 export async function cadastrar(_anterior: EstadoCadastro, form: FormData): Promise<EstadoCadastro> {
@@ -121,5 +132,5 @@ export async function trocarFoto(form: FormData): Promise<string | undefined> {
 
 export async function sair() {
   await encerrarSessao()
-  redirect("/")
+  redirect(servidorDaEquipe ? "/painel/entrar" : "/")
 }

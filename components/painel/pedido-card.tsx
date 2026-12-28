@@ -5,6 +5,7 @@ import type { PedidoDoPainel } from "@/lib/painel"
 import { formatarPreco } from "@/lib/pizza"
 
 const nomeDaForma = { PIX: "PIX", CARTAO: "Cartão", DINHEIRO: "Dinheiro" }
+const nomeDoEncerramento = { CODIGO: "Encerrado com o código do cliente", AVISO_DO_CLIENTE: "Cliente avisou que recebeu, e a equipe confirmou", SEM_CODIGO: "Encerrado pela equipe, sem código" }
 
 export default function PedidoCard({ pedido, mostrarStatus = false }: { pedido: PedidoDoPainel; mostrarStatus?: boolean }) {
   const { id, status, itens, cliente, telefone, enderecoEntrega, observacao, formaPagamento, pago, totalCentavos, quando } = pedido
@@ -17,6 +18,7 @@ export default function PedidoCard({ pedido, mostrarStatus = false }: { pedido: 
         <span className="text-xs text-texto-suave">{quando}</span>
       </div>
       {mostrarStatus && <StatusDoPedido status={status} />}
+      {mostrarStatus && pedido.encerradoPor && <p className="mt-1 text-xs text-texto-suave">{nomeDoEncerramento[pedido.encerradoPor]}</p>}
 
       <ul className="mt-3 flex flex-col gap-2.5">
         {itens.map((item) => (
@@ -46,7 +48,7 @@ export default function PedidoCard({ pedido, mostrarStatus = false }: { pedido: 
         </span>
         <span className="text-lg font-extrabold text-amarelo">{formatarPreco(totalCentavos)}</span>
       </p>
-      <AcoesPedido id={id} status={status} pago={pago} />
+      <AcoesPedido id={id} status={status} pago={pago} podeEncerrarSemCodigo={pedido.podeEncerrarSemCodigo} clienteRecebeu={pedido.clienteRecebeu} />
     </article>
   )
 }

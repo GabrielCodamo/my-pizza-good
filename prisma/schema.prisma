@@ -41,6 +41,13 @@ enum FormaPagamento {
   DINHEIRO
 }
 
+/// Como a equipe encerrou o pedido
+enum Encerramento {
+  CODIGO
+  AVISO_DO_CLIENTE
+  SEM_CODIGO
+}
+
 model Pizza {
   id        Int       @id @default(autoincrement())
   nome      String    @unique
@@ -172,6 +179,16 @@ model Pedido {
   pagamentoStripe String?        @unique
   /// Quando o Stripe confirmou o pagamento
   pagoEm          DateTime?
+
+  /// 4 números, criados quando sai para entrega. Só o cliente vê; a equipe digita para encerrar
+  codigoEntrega   String?
+  /// Horários das etapas, para o cliente acompanhar
+  preparoEm       DateTime?
+  saiuEm          DateTime?
+  entregueEm      DateTime?
+  /// Quando o cliente tocou em "Já recebi". É só um aviso: quem encerra é a equipe
+  avisoRecebidoEm DateTime?
+  encerradoPor    Encerramento?
 
   /// Cópia do endereço: mudar o cadastro não altera pedidos antigos
   enderecoEntrega String
