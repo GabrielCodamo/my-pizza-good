@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react"
 import ItemCard from "@/components/carrinho/item-card"
 import { mudarQuantidade, remover, useCarrinho } from "@/components/carrinho/usar-carrinho"
-import { chaveDoItem, detalharItem, TAXA_ENTREGA_CENTAVOS, type Catalogo } from "@/lib/carrinho"
+import { chaveDoItem, detalharItem, type Catalogo } from "@/lib/carrinho"
 
 // O carrinho com nomes, fotos e preços atuais. null enquanto a página ainda não leu o navegador
 export function useResumoCarrinho(catalogo: Catalogo) {
@@ -12,7 +12,7 @@ export function useResumoCarrinho(catalogo: Catalogo) {
 
   const linhas = itens.map((item) => ({ item, chave: chaveDoItem(item), detalhe: detalharItem(item, catalogo) }))
   const subtotal = linhas.reduce((soma, { item, detalhe }) => soma + (detalhe ? detalhe.preco.atual * item.quantidade : 0), 0)
-  const entrega = subtotal > 0 ? TAXA_ENTREGA_CENTAVOS : 0
+  const entrega = subtotal > 0 ? catalogo.taxaEntregaCentavos : 0
   return { linhas, subtotal, entrega, total: subtotal + entrega }
 }
 

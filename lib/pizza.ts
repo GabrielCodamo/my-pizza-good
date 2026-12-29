@@ -13,6 +13,10 @@ export type Pizza = {
   tamanhos: { tamanho: Tamanho; precoCentavos: number; precoPromocionalCentavos: number | null }[]
 }
 
+export const TAMANHOS = ["P", "M", "G", "GG"] as const satisfies readonly Tamanho[]
+
+export const nomeDaCategoria: Record<Categoria, string> = { SALGADA: "Salgada", DOCE: "Doce", VEGANA: "Vegana" }
+
 export const corDaCategoria: Record<Categoria, string> = {
   SALGADA: "bg-brand text-white",
   DOCE: "bg-yellow-500 text-[#6A4E00]",

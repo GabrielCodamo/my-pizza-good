@@ -1,10 +1,12 @@
 "use server"
 
-import { detalharItem, lerItens, TAXA_ENTREGA_CENTAVOS, type ItemCarrinho } from "@/lib/carrinho"
+import { detalharItem, lerItens, type ItemCarrinho } from "@/lib/carrinho"
+import { buscarConfiguracao } from "@/lib/configuracao"
 import { buscarEndereco, enderecoEmLinhas } from "@/lib/conta"
 import type { FormaPagamento } from "@/lib/generated/prisma/enums"
 import { podePedir } from "@/lib/limite"
 import { buscarCatalogo } from "@/lib/montagem"
+import { avisoDeFechada } from "@/lib/loja"
 import { cancelarPendentes, criarPagamento } from "@/lib/pagamento"
 import { getPrisma } from "@/lib/prisma"
 import { registrarFalha } from "@/lib/registrar-falha"
@@ -35,11 +37,15 @@ export async function fazerPedido({ itens: recebidos, forma, observacao, totalMo
     if (!(await podePedir(logado.id))) return { erro: "Muitos pedidos seguidos. Espere alguns minutos e tente de novo." }
 
     const prisma = getPrisma()
-    const [catalogo, endereco, usuario] = await Promise.all([
+    const [catalogo, configuracao, endereco, usuario] = await Promise.all([
       buscarCatalogo(),
+      buscarConfiguracao(),
       buscarEndereco(logado.id),
       prisma.usuario.findUniqueOrThrow({ where: { id: logado.id }, select: { nome: true, email: true, cpf: true } }),
     ])
+    const fechada = avisoDeFechada(configuracao)
+    if (fechada) return { erro: fechada }
+    if (!configuracao.formasPagamento.includes(forma)) return { erro: "Essa forma de pagamento não está disponível. Recarregue a página e escolha outra." }
     if (!endereco) return { erro: "Cadastre um endereço de entrega primeiro." }
 
     const linhas = itens.flatMap((item) => {
@@ -48,7 +54,7 @@ export async function fazerPedido({ itens: recebidos, forma, observacao, totalMo
     })
     if (linhas.length !== itens.length) return { erro: "Um dos itens não está mais disponível. Volte ao carrinho para remover." }
 
-    const totalCentavos = linhas.reduce((soma, { item, detalhe }) => soma + detalhe.preco.atual * item.quantidade, TAXA_ENTREGA_CENTAVOS)
+    const totalCentavos = linhas.reduce((soma, { item, detalhe }) => soma + detalhe.preco.atual * item.quantidade, catalogo.taxaEntregaCentavos)
     if (totalCentavos !== totalMostrado) return { erro: "Os preços mudaram. Recarregue a página para ver o valor atual." }
 
     await cancelarPendentes(logado.id)
@@ -59,7 +65,7 @@ export async function fazerPedido({ itens: recebidos, forma, observacao, totalMo
         status: forma === "DINHEIRO" ? "RECEBIDO" : "AGUARDANDO_PAGAMENTO",
         formaPagamento: forma,
         totalCentavos,
-        entregaCentavos: TAXA_ENTREGA_CENTAVOS,
+        entregaCentavos: catalogo.taxaEntregaCentavos,
         enderecoEntrega: enderecoEmLinhas(endereco).join("\n"),
         observacao: observacao.trim() || null,
         itens: {

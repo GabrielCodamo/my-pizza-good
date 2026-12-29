@@ -7,7 +7,7 @@ export default async function EntrarNaEquipePage() {
 
   return (
     <main className="flex min-h-dvh flex-1 items-center justify-center bg-[#161616] px-5 py-10">
-      <LoginForm equipe />
+      <LoginForm area="equipe" />
     </main>
   )
 }

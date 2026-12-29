@@ -1,13 +1,13 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
-import { servidorDaEquipe } from "@/lib/area"
+import { areaAtual } from "@/lib/area"
 
 export function generateMetadata(): Metadata {
-  return servidorDaEquipe ? { title: "Equipe | MyPizzaGood", robots: { index: false } } : {}
+  return areaAtual === "equipe" ? { title: "Equipe | MyPizzaGood", robots: { index: false } } : {}
 }
 
 // No site do cliente, a área da equipe não existe
 export default function EquipeLayout({ children }: { children: React.ReactNode }) {
-  if (!servidorDaEquipe) notFound()
+  if (areaAtual !== "equipe") notFound()
   return children
 }

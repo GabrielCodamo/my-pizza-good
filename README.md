@@ -60,6 +60,8 @@ Você precisa do Node.js e de um banco PostgreSQL.
 | --- | --- |
 | `app/(site)` | Páginas com cabeçalho e rodapé |
 | `app/(auth)` | Login e cadastro |
+| `app/(equipe)` | Painel de pedidos da equipe |
+| `app/(admin)` | Administração da pizzaria |
 | `components` | Partes visuais, separadas por assunto |
 | `lib` | Regras: preços, carrinho, sessão e acesso ao banco |
 | `prisma` | Tabelas, migrações e cadastro inicial |
@@ -74,16 +76,19 @@ PIX e cartão passam pelo [Stripe](https://stripe.com). Preencha `STRIPE_PUBLISH
 - Cartão de teste: `4242 4242 4242 4242`, qualquer validade futura e qualquer CVC.
 - O endereço que recebe os avisos do Stripe é `/api/stripe/webhook`. Ele usa `STRIPE_WEBHOOK_SECRET` e é necessário antes de publicar.
 
-## Painel da pizzaria
+## Painéis da equipe e do admin
 
-O cliente e a equipe usam servidores separados. Rode cada um em um terminal:
+O cliente, a equipe e o admin usam servidores separados. Rode cada um em um terminal:
 
 - `npm run dev`: site do cliente, em http://localhost:3000
 - `npm run dev:equipe`: só a área da equipe, em http://localhost:3001
+- `npm run dev:admin`: só a administração, em http://localhost:3002
 
-Os dois usam o mesmo banco. Conta de cliente não entra na área da equipe, e conta da equipe não entra no site.
+Todos usam o mesmo banco, e cada servidor só aceita o seu tipo de conta (`acesso` na tabela `Usuario`).
 
-Para uma conta ser da equipe, rode `npm run db:studio`, abra a tabela `Usuario` e marque `admin` como `true`. Ela deixa de entrar no site do cliente.
+Para criar a conta do admin, rode `npm run admin:senha` e escolha a senha. O usuário é `admin`. O mesmo comando troca a senha depois.
+
+No admin ficam a visão geral das vendas, o cardápio (pizzas, preços, fotos e promoções), os pedidos, os clientes e as configurações: horário, taxa de entrega, formas de pagamento e contas da equipe. As fotos enviadas por lá ficam no banco, na tabela `FotoPizza`.
 
 Para trocar a senha da equipe, rode `npm run equipe:senha`. Para outra conta, use `npm run equipe:senha -- usuario`.
 

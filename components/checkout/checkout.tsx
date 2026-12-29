@@ -22,6 +22,9 @@ type Props = {
   /** null = as chaves do Stripe não estão no .env */
   chaveStripe: string | null
   emTeste: boolean
+  formasAceitas: FormaPagamento[]
+  /** Aviso quando a loja não está aceitando pedidos; null = aberta */
+  fechada: string | null
 }
 
 const formas: { forma: FormaPagamento; nome: string; Icone: typeof QrCode }[] = [
@@ -68,11 +71,13 @@ export default function Checkout(props: Props) {
   )
 }
 
-function Formulario({ nome, endereco, chaveStripe, emTeste, resumo, aoPagar }: Props & { resumo: ResumoCarrinho; aoPagar: (resumo: ResumoCarrinho | null) => void }) {
+function Formulario({ nome, endereco, chaveStripe, emTeste, formasAceitas, fechada, resumo, aoPagar }: Props & { resumo: ResumoCarrinho; aoPagar: (resumo: ResumoCarrinho | null) => void }) {
   const router = useRouter()
   const stripe = useStripe()
   const elements = useElements()
-  const [forma, setForma] = useState<FormaPagamento>(chaveStripe ? "PIX" : "DINHEIRO")
+  const opcoes = formas.filter(({ forma }) => formasAceitas.includes(forma))
+  const disponivel = (forma: FormaPagamento) => forma === "DINHEIRO" || chaveStripe !== null
+  const [forma, setForma] = useState<FormaPagamento | undefined>(opcoes.find((opcao) => disponivel(opcao.forma))?.forma)
   const [observacao, setObservacao] = useState("")
   const [enviando, setEnviando] = useState(false)
   const [erro, setErro] = useState("")
@@ -83,6 +88,7 @@ function Formulario({ nome, endereco, chaveStripe, emTeste, resumo, aoPagar }: P
   const linhas = resumo.linhas.flatMap(({ chave, item, detalhe }) => (detalhe ? [{ chave, item, detalhe }] : []))
 
   async function enviar() {
+    if (!forma) return "Escolha uma forma de pagamento."
     const itens = resumo.linhas.map(({ item }) => item)
     const assinatura = JSON.stringify([itens, observacao, resumo.total])
     const cartao = forma === "CARTAO"
@@ -164,11 +170,12 @@ function Formulario({ nome, endereco, chaveStripe, emTeste, resumo, aoPagar }: P
       {emTeste && (
         <p className="mt-6 rounded-lg border border-amarelo/40 bg-amarelo/10 px-4 py-3 text-sm text-amarelo">Modo de teste: nenhum dinheiro de verdade é cobrado.</p>
       )}
+      {fechada && <p role="status" className="mt-6 rounded-lg bg-amarelo px-4 py-3 text-sm font-bold text-DarkNeutral">{fechada}</p>}
       <Colunas
         resumo={
           <ResumoPedido linhas={linhas} entrega={resumo.entrega} total={resumo.total}>
             {erro && <p role="alert" className="mt-5 text-sm text-brand">{erro}</p>}
-            <button type="submit" disabled={enviando || !endereco} className={`mt-6 ${botaoPrincipal}`}>
+            <button type="submit" disabled={enviando || !endereco || !forma || fechada !== null} className={`mt-6 ${botaoPrincipal}`}>
               {enviando ? "Processando..." : <>{forma === "PIX" ? "Gerar QR Code do PIX" : "Fazer pedido"} <ArrowRight aria-hidden className="size-4" /></>}
             </button>
             {!endereco && <p className="mt-3 text-center text-xs text-texto-suave">Cadastre um endereço para continuar.</p>}
@@ -189,10 +196,10 @@ function Formulario({ nome, endereco, chaveStripe, emTeste, resumo, aoPagar }: P
         </Cartao>
 
         <Cartao icone={<CreditCard className="size-4.5" />} titulo="Forma de pagamento">
-          <fieldset disabled={enviando} className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3">
+          <fieldset disabled={enviando} className="grid min-w-0 auto-cols-fr grid-flow-col gap-2 sm:gap-3">
             <legend className="sr-only">Escolha como pagar</legend>
-            {formas.map(({ forma: opcao, nome: rotulo, Icone }) => {
-              const indisponivel = opcao !== "DINHEIRO" && !chaveStripe
+            {opcoes.map(({ forma: opcao, nome: rotulo, Icone }) => {
+              const indisponivel = !disponivel(opcao)
               return (
                 <label key={opcao}
                   className={`relative flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-5 text-sm font-bold ring-1 transition-shadow has-focus-visible:ring-2 has-focus-visible:ring-white ${forma === opcao ? "bg-botao ring-brand" : "bg-back ring-transparent hover:ring-white/20"} ${indisponivel ? "cursor-not-allowed text-texto-inativo" : "cursor-pointer text-white"}`}>
@@ -203,8 +210,8 @@ function Formulario({ nome, endereco, chaveStripe, emTeste, resumo, aoPagar }: P
               )
             })}
           </fieldset>
-          {!chaveStripe && <p className="mt-4 text-sm text-amarelo">PIX e cartão ainda não estão disponíveis.</p>}
-          <div className="mt-5 rounded-lg bg-back p-4 sm:p-6">{paineis[forma]}</div>
+          {opcoes.some((opcao) => !disponivel(opcao.forma)) && <p className="mt-4 text-sm text-amarelo">PIX e cartão ainda não estão disponíveis.</p>}
+          {forma && <div className="mt-5 rounded-lg bg-back p-4 sm:p-6">{paineis[forma]}</div>}
         </Cartao>
       </Colunas>
     </form>

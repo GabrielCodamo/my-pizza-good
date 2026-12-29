@@ -1,11 +1,9 @@
 import { MapPin, MessageSquareText, Phone } from "lucide-react"
 import AcoesPedido from "@/components/painel/acoes-pedido"
 import StatusDoPedido from "@/components/conta/status-do-pedido"
+import { nomeDaForma, nomeDoEncerramento } from "@/lib/nomes-pedido"
 import type { PedidoDoPainel } from "@/lib/painel"
 import { formatarPreco } from "@/lib/pizza"
-
-const nomeDaForma = { PIX: "PIX", CARTAO: "Cartão", DINHEIRO: "Dinheiro" }
-const nomeDoEncerramento = { CODIGO: "Encerrado com o código do cliente", AVISO_DO_CLIENTE: "Cliente avisou que recebeu, e a equipe confirmou", SEM_CODIGO: "Encerrado pela equipe, sem código" }
 
 export default function PedidoCard({ pedido, mostrarStatus = false }: { pedido: PedidoDoPainel; mostrarStatus?: boolean }) {
   const { id, status, itens, cliente, telefone, enderecoEntrega, observacao, formaPagamento, pago, totalCentavos, quando } = pedido

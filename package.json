@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "dev:equipe": "node scripts/equipe.mjs",
-    "equipe:senha": "tsx scripts/senha-equipe.ts",
+    "dev:equipe": "node scripts/area.mjs equipe",
+    "dev:admin": "node scripts/area.mjs admin",
+    "equipe:senha": "tsx scripts/senha.ts equipe",
+    "admin:senha": "tsx scripts/senha.ts admin",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

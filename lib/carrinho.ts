@@ -4,7 +4,6 @@ import type { GrupoOpcao } from "@/lib/generated/prisma/enums"
 
 // Regras do carrinho e da montagem. Sem acesso ao banco: usado em componentes de cliente
 
-export const TAXA_ENTREGA_CENTAVOS = 1000
 export const MAX_SABORES = 2
 export const MAX_QUANTIDADE = 20
 
@@ -17,7 +16,7 @@ export type Opcao = {
   precoCentavos: number
   aceitaRecheio: boolean
 }
-export type Catalogo = { pizzas: Pizza[]; tamanhos: TamanhoMontagem[]; opcoes: Opcao[] }
+export type Catalogo = { pizzas: Pizza[]; tamanhos: TamanhoMontagem[]; opcoes: Opcao[]; taxaEntregaCentavos: number }
 
 export type Montagem = {
   tamanho: Tamanho
@@ -65,7 +64,7 @@ export function lerItens(texto: string | null): ItemCarrinho[] {
 }
 
 // null quando alguma escolha não está mais à venda
-export function calcularMontagem(montagem: Montagem, { pizzas, tamanhos, opcoes }: Catalogo) {
+export function calcularMontagem(montagem: Montagem, { pizzas, tamanhos, opcoes }: Pick<Catalogo, "pizzas" | "tamanhos" | "opcoes">) {
   const opcao = (id: number | null, grupo: GrupoOpcao) => opcoes.find((item) => item.id === id && item.grupo === grupo)
 
   const tamanho = tamanhos.find((item) => item.tamanho === montagem.tamanho)

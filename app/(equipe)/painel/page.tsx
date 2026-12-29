@@ -1,5 +1,4 @@
 import Link from "next/link"
-import { redirect } from "next/navigation"
 import AtualizarSozinho from "@/components/comum/atualizar-sozinho"
 import AvisoPedidos from "@/components/painel/aviso-pedidos"
 import BarraEquipe from "@/components/painel/barra-equipe"
@@ -8,7 +7,7 @@ import PedidoCard from "@/components/painel/pedido-card"
 import { sincronizarRecentes } from "@/lib/pagamento"
 import { buscarEntreguesRecentes, buscarPedidosDoPainel } from "@/lib/painel"
 import { registrarFalha } from "@/lib/registrar-falha"
-import { buscarUsuarioLogado } from "@/lib/sessao"
+import { exigirAcesso } from "@/lib/sessao"
 import { nomeDaEtapa } from "@/lib/situacao"
 
 // A mesma ordem que o cliente vê. A última coluna, Entregue, é só para conferir
@@ -19,7 +18,7 @@ const colunas = [
 ] as const
 
 export default async function PainelPage({ searchParams }: { searchParams: Promise<{ ver?: string }> }) {
-  const usuario = (await buscarUsuarioLogado()) ?? redirect("/painel/entrar")
+  const usuario = await exigirAcesso("equipe")
 
   const encerrados = (await searchParams).ver === "encerrados"
   // Pega pagamentos aprovados mesmo que o cliente tenha fechado a página

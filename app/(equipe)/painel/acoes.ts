@@ -6,7 +6,7 @@ import type { StatusPedido } from "@/lib/generated/prisma/enums"
 import { podeConferirCodigo } from "@/lib/limite"
 import { getPrisma } from "@/lib/prisma"
 import { registrarFalha } from "@/lib/registrar-falha"
-import { buscarUsuarioLogado } from "@/lib/sessao"
+import { usuarioDaArea } from "@/lib/sessao"
 import { HORAS_SEM_CODIGO, limiteSemCodigo, mudancaPermitida } from "@/lib/situacao"
 
 type Resultado = { erro?: string }
@@ -23,8 +23,7 @@ function dadosDaEtapa(para: StatusPedido) {
 
 export async function mudarSituacao(pedidoId: number, de: StatusPedido, para: StatusPedido): Promise<Resultado> {
   // Esconder o botão não basta: a permissão é conferida a cada mudança
-  const usuario = await buscarUsuarioLogado()
-  if (!usuario?.admin) return { erro: SEM_ACESSO }
+  if (!(await usuarioDaArea("equipe"))) return { erro: SEM_ACESSO }
   if (!Number.isInteger(pedidoId) || !mudancaPermitida(de, para)) return { erro: "Essa mudança não é permitida." }
 
   const emPreparo = para !== "EM_PREPARO" ? {} : de === "RECEBIDO" ? { preparoEm: new Date() } : { saiuEm: null, codigoEntrega: null, avisoRecebidoEm: null }
@@ -41,8 +40,7 @@ export async function mudarSituacao(pedidoId: number, de: StatusPedido, para: St
 
 // O código aparece só para o cliente: quem entrega pergunta na porta
 export async function concluirEntrega(pedidoId: number, codigo: string): Promise<Resultado> {
-  const usuario = await buscarUsuarioLogado()
-  if (!usuario?.admin) return { erro: SEM_ACESSO }
+  if (!(await usuarioDaArea("equipe"))) return { erro: SEM_ACESSO }
   if (!Number.isInteger(pedidoId) || typeof codigo !== "string" || !/^\d{4}$/.test(codigo)) return { erro: "Digite os 4 números do código." }
 
   try {
@@ -62,8 +60,7 @@ export async function concluirEntrega(pedidoId: number, codigo: string): Promise
 
 // O cliente avisou que recebeu: a equipe confere com quem entregou e encerra
 export async function confirmarEntrega(pedidoId: number): Promise<Resultado> {
-  const usuario = await buscarUsuarioLogado()
-  if (!usuario?.admin) return { erro: SEM_ACESSO }
+  if (!(await usuarioDaArea("equipe"))) return { erro: SEM_ACESSO }
   if (!Number.isInteger(pedidoId)) return { erro: "Pedido não encontrado." }
 
   try {
@@ -82,8 +79,7 @@ export async function confirmarEntrega(pedidoId: number): Promise<Resultado> {
 
 // Para o pedido não ficar parado quando o cliente não diz o código nem avisa
 export async function encerrarSemCodigo(pedidoId: number): Promise<Resultado> {
-  const usuario = await buscarUsuarioLogado()
-  if (!usuario?.admin) return { erro: SEM_ACESSO }
+  if (!(await usuarioDaArea("equipe"))) return { erro: SEM_ACESSO }
   if (!Number.isInteger(pedidoId)) return { erro: "Pedido não encontrado." }
 
   try {

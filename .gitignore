@@ -16,6 +16,7 @@
 # next.js
 /.next/
 /.next-equipe/
+/.next-admin/
 /out/
 
 # production

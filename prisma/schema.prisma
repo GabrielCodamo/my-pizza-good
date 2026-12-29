@@ -41,6 +41,12 @@ enum FormaPagamento {
   DINHEIRO
 }
 
+enum Acesso {
+  CLIENTE
+  EQUIPE
+  ADMIN
+}
+
 /// Como a equipe encerrou o pedido
 enum Encerramento {
   CODIGO
@@ -67,6 +73,27 @@ model Pizza {
 
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt
+}
+
+/// Foto enviada pelo admin: JPEG de 800x800. A pizza guarda o endereço dela, /foto/id
+model FotoPizza {
+  id       String   @id @default(cuid())
+  imagem   Bytes
+  criadoEm DateTime @default(now())
+}
+
+/// Ajustes da loja: sempre uma linha só, com id 1
+model Configuracao {
+  id                  Int              @id @default(1)
+  taxaEntregaCentavos Int              @default(1000)
+  formasPagamento     FormaPagamento[] @default([PIX, CARTAO, DINHEIRO])
+  /// true = não aceita pedidos até alguém religar
+  pausada             Boolean          @default(false)
+  /// false = aceita pedidos a qualquer hora
+  usarHorario         Boolean          @default(false)
+  /// 7 dias, começando no domingo: [{ aberto, abre, fecha }]
+  horarios            Json             @default("[]")
+  atualizadoEm        DateTime         @updatedAt
 }
 
 /// Tamanhos em que cada pizza é vendida, com o preço de cada um
@@ -125,8 +152,8 @@ model Usuario {
   /// Hash da senha; a senha em si nunca é salva
   senhaHash String
 
-  /// true = pessoa da pizzaria, que pode abrir o painel de pedidos
-  admin Boolean @default(false)
+  /// Cada tipo de conta só entra no seu servidor
+  acesso Acesso @default(CLIENTE)
 
   enderecos Endereco[]
   pedidos   Pedido[]
@@ -202,6 +229,7 @@ model Pedido {
   usuario Usuario @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
 
   @@index([usuarioId, criadoEm])
+  @@index([criadoEm])
 }
 
 /// Cópia do que foi comprado: mudar preço, nome ou foto da pizza não altera pedidos antigos

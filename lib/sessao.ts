@@ -1,15 +1,16 @@
 import { createHash, randomBytes } from "node:crypto"
 import { cache } from "react"
 import { cookies } from "next/headers"
-import { servidorDaEquipe } from "@/lib/area"
+import { notFound, redirect } from "next/navigation"
+import { areaAtual, dadosDaArea, type Area } from "@/lib/area"
 import { getPrisma } from "@/lib/prisma"
 
-// No mesmo computador, localhost:3000 e localhost:3001 dividem os cookies:
-// com nomes diferentes, dá para usar as duas contas ao mesmo tempo
-const COOKIE = servidorDaEquipe ? "sessao_equipe" : "sessao"
+// No mesmo computador, as portas 3000, 3001 e 3002 dividem os cookies:
+// com nomes diferentes, dá para usar todas as contas ao mesmo tempo
+const COOKIE = dadosDaArea.cookie
 const DIA = 24 * 60 * 60 * 1000
 
-export type UsuarioLogado = { id: string; nome: string; avatarUrl: string | null; admin: boolean }
+export type UsuarioLogado = { id: string; nome: string; avatarUrl: string | null }
 
 const hashDoToken = (token: string) => createHash("sha256").update(token).digest("hex")
 
@@ -46,13 +47,22 @@ export const buscarUsuarioLogado = cache(async (): Promise<UsuarioLogado | null>
 
   const sessao = await getPrisma().sessao.findUnique({
     where: { tokenHash: hashDoToken(token), expiraEm: { gt: new Date() } },
-    select: { usuario: { select: { id: true, nome: true, admin: true, avatar: { select: { atualizadoEm: true } } } } },
+    select: { usuario: { select: { id: true, nome: true, acesso: true, avatar: { select: { atualizadoEm: true } } } } },
   })
   if (!sessao) return null
 
-  const { id, nome, admin, avatar } = sessao.usuario
-  // Conta de cliente não vale na área da equipe, nem conta da equipe no site do cliente
-  if (admin !== servidorDaEquipe) return null
+  const { id, nome, acesso, avatar } = sessao.usuario
+  // Cada servidor só aceita o seu tipo de conta
+  if (acesso !== dadosDaArea.acesso) return null
   // A data na URL faz o navegador buscar de novo quando a foto ou a conta mudar
-  return { id, nome, admin, avatarUrl: avatar && `/avatar?v=${avatar.atualizadoEm.getTime()}` }
+  return { id, nome, avatarUrl: avatar && `/avatar?v=${avatar.atualizadoEm.getTime()}` }
 })
+
+// Para as ações: só devolve a pessoa se este for o servidor da área pedida
+export const usuarioDaArea = async (area: Area) => (areaAtual === area ? buscarUsuarioLogado() : null)
+
+// Para as páginas. Conferir no layout não basta: ao navegar, o Next pode montar só a página
+export async function exigirAcesso(area: Exclude<Area, "cliente">) {
+  if (areaAtual !== area) notFound()
+  return (await buscarUsuarioLogado()) ?? redirect(dadosDaArea.entrar)
+}

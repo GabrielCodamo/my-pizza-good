@@ -1,14 +1,14 @@
 import type { NextConfig } from "next";
-import { servidorDaEquipe } from "./lib/area";
+import { areaAtual, dadosDaArea } from "./lib/area";
 
 const PAGINAS_DO_CLIENTE = ["/", "/menu", "/monte-sua-pizza", "/carrinho", "/checkout/:resto*", "/minha-conta/:resto*", "/login", "/cadastro"];
 
 const nextConfig: NextConfig = {
-  // Cada servidor precisa da sua pasta para os dois rodarem juntos
-  distDir: servidorDaEquipe ? ".next-equipe" : ".next",
-  // No servidor da equipe, a loja não aparece
+  // Cada servidor precisa da sua pasta para todos rodarem juntos
+  distDir: dadosDaArea.pasta,
+  // Nos servidores da equipe e do admin, a loja não aparece
   async redirects() {
-    return servidorDaEquipe ? PAGINAS_DO_CLIENTE.map((source) => ({ source, destination: "/painel", permanent: false })) : [];
+    return areaAtual === "cliente" ? [] : PAGINAS_DO_CLIENTE.map((source) => ({ source, destination: dadosDaArea.inicio, permanent: false }));
   },
   // Não informa a tecnologia usada
   poweredByHeader: false,
